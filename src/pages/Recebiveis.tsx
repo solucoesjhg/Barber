@@ -112,7 +112,7 @@ export default function Recebiveis() {
       <div className="page-header-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '16px', flexWrap: 'wrap' }}>
         <div>
           <h1 style={{ fontSize: '24px', color: 'var(--c-fff)' }}>Recebíveis do cartão</h1>
-          <p style={{ fontSize: '13px', color: 'var(--c-55)', marginTop: '3px' }}>
+          <p style={{ fontSize: '13px', color: 'var(--t-55)', marginTop: '3px' }}>
             O que as maquininhas vão depositar, parcela a parcela. Marque quando cair na conta.
           </p>
         </div>
@@ -146,7 +146,7 @@ export default function Recebiveis() {
         <div className="list-header" style={{
           display: 'grid', minWidth: '900px', gridTemplateColumns: COLUNAS, gap: '12px', alignItems: 'center',
           padding: '10px 20px', borderBottom: '1px solid var(--c-22)',
-          fontSize: '10px', fontWeight: 600, color: 'var(--c-44)', textTransform: 'uppercase', letterSpacing: '0.1em', background: 'var(--header-bg)',
+          fontSize: '10px', fontWeight: 600, color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.1em', background: 'var(--header-bg)',
         }}>
           <span className="celula-check">
             <Checkbox label="Selecionar todos" checked={selecao.todos} indeterminate={selecao.alguns} onChange={selecao.alternarTodos} disabled={filtrados.length === 0} />
@@ -156,9 +156,9 @@ export default function Recebiveis() {
           <span style={{ textAlign: 'right' }}>Líquido</span><span />
         </div>
         {loading ? (
-          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>Carregando...</div>
+          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>Carregando...</div>
         ) : filtrados.length === 0 ? (
-          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>
+          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>
             {filtro === 'aberto' ? 'Nada a receber das maquininhas.' : 'Nenhum recebível aqui.'}
           </div>
         ) : filtrados.map((r, i) => (
@@ -185,7 +185,7 @@ export default function Recebiveis() {
               <span className="subtexto">{r.forma === 'debito' ? 'Débito' : r.total_parcelas > 1 ? `Crédito ${r.numero_parcela}/${r.total_parcelas}` : 'Crédito à vista'}</span>
             </span>
             <span className="valor-num" style={{ fontSize: '12px', color: 'var(--c-a3)', textAlign: 'right' }}>{formatCurrency(Number(r.valor_bruto))}</span>
-            <span className="valor-num" style={{ fontSize: '12px', color: 'var(--c-66)', textAlign: 'right' }}>{Number(r.taxa) > 0 ? `− ${formatCurrency(Number(r.taxa))}` : '—'}</span>
+            <span className="valor-num" style={{ fontSize: '12px', color: 'var(--t-66)', textAlign: 'right' }}>{Number(r.taxa) > 0 ? `− ${formatCurrency(Number(r.taxa))}` : '—'}</span>
             <span className="valor-num" style={{ fontSize: '13px', fontWeight: 600, color: 'var(--c-fff)', textAlign: 'right' }}>{formatCurrency(Number(r.valor_liquido))}</span>
             {r.status === 'recebido' ? (
               <span style={{ justifySelf: 'end', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>

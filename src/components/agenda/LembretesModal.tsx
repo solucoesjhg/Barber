@@ -56,9 +56,9 @@ export default function LembretesModal({ onClose, onEnviado }: {
       largura={640}
     >
       {!lista ? (
-        <p style={{ fontSize: '13px', color: 'var(--c-55)', padding: '32px 0', textAlign: 'center' }}>Carregando...</p>
+        <p style={{ fontSize: '13px', color: 'var(--t-55)', padding: '32px 0', textAlign: 'center' }}>Carregando...</p>
       ) : lista.length === 0 ? (
-        <p style={{ fontSize: '13px', color: 'var(--c-55)', padding: '32px 0', textAlign: 'center' }}>Nenhum agendamento para amanhã.</p>
+        <p style={{ fontSize: '13px', color: 'var(--t-55)', padding: '32px 0', textAlign: 'center' }}>Nenhum agendamento para amanhã.</p>
       ) : (
         <>
           <p className="subtexto" style={{ marginBottom: '10px' }}>

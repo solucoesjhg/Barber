@@ -36,7 +36,7 @@ export default function VendasProfissionalModal({ nome, periodo, vendas, onAbrir
       </InfoGrade>
       <SecaoDetalhe titulo={`Vendas (${vendas.length})`}>
         {vendas.length === 0 ? (
-          <p style={{ fontSize: '12px', color: 'var(--c-55)' }}>Nenhuma venda no período.</p>
+          <p style={{ fontSize: '12px', color: 'var(--t-55)' }}>Nenhuma venda no período.</p>
         ) : (
           <div className="detalhe-lista">
             {vendas.map(v => (

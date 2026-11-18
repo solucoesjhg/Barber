@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { useModalKeyboard } from '../../hooks/useModalKeyboard'
@@ -89,9 +89,35 @@ export function Campo({ rotulo, span, ajuda, children }: {
   children: ReactNode
 }) {
   const classe = span === 2 ? ' span-2' : span === 'total' ? ' span-total' : ''
+  const idRotulo = useId()
+  const caixaRef = useRef<HTMLDivElement>(null)
+  const rotuloRef = useRef<HTMLLabelElement>(null)
+
+  // Liga o rótulo ao campo, para o leitor de tela anunciar o nome e o
+  // clique no rótulo focar o campo. Os filhos variam (input, select,
+  // CampoBusca...), então o campo é procurado no DOM a cada render.
+  // Com vários campos dentro (grupo de opções), o rótulo nomeia o grupo.
+  useLayoutEffect(() => {
+    const caixa = caixaRef.current
+    const rotulo = rotuloRef.current
+    if (!caixa || !rotulo) return
+    const campos = Array.from(caixa.querySelectorAll<HTMLElement>('input:not([type="hidden"]), select, textarea'))
+    if (campos.length === 1) {
+      const campo = campos[0]
+      if (!campo.id) campo.id = `${idRotulo}-campo`
+      rotulo.htmlFor = campo.id
+      caixa.removeAttribute('role')
+      caixa.removeAttribute('aria-labelledby')
+    } else if (campos.length > 1) {
+      rotulo.removeAttribute('for')
+      caixa.setAttribute('role', 'group')
+      caixa.setAttribute('aria-labelledby', idRotulo)
+    }
+  })
+
   return (
-    <div className={`field${classe}`}>
-      <label className="label">{rotulo}</label>
+    <div ref={caixaRef} className={`field${classe}`}>
+      <label ref={rotuloRef} id={idRotulo} className="label">{rotulo}</label>
       {children}
       {ajuda && <p className="campo-ajuda">{ajuda}</p>}
     </div>

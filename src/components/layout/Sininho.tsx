@@ -71,7 +71,7 @@ export default function Sininho({ ativo }: { ativo: boolean }) {
                 <span className="sininho-item-titulo">{a.titulo}</span>
                 {a.detalhe && <span className="sininho-item-detalhe">{a.detalhe}</span>}
               </span>
-              {a.link && <ChevronRight size={13} style={{ color: 'var(--c-44)', flexShrink: 0 }} />}
+              {a.link && <ChevronRight size={13} style={{ color: 'var(--t-44)', flexShrink: 0 }} />}
             </button>
           ))}
         </div>

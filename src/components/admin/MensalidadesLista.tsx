@@ -65,13 +65,13 @@ export default function MensalidadesLista({ mensalidades, mostrarEmpresa = false
         <div className="list-header" style={{
           display: 'grid', minWidth: mostrarEmpresa ? '820px' : '660px', gridTemplateColumns: grade, gap: '12px',
           padding: '10px 20px', borderBottom: '1px solid var(--c-22)',
-          fontSize: '10px', fontWeight: 600, color: 'var(--c-44)', textTransform: 'uppercase', letterSpacing: '0.1em', background: 'var(--header-bg)',
+          fontSize: '10px', fontWeight: 600, color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.1em', background: 'var(--header-bg)',
         }}>
           {mostrarEmpresa && <span>Loja</span>}
           <span>Referência</span><span>Vencimento</span><span style={{ textAlign: 'right' }}>Valor</span><span>Situação</span><span />
         </div>
         {mensalidades.length === 0 ? (
-          <div style={{ padding: '40px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>{vazio}</div>
+          <div style={{ padding: '40px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>{vazio}</div>
         ) : mensalidades.map((m, i) => {
           const sit = situacaoMensalidade(m)
           return (

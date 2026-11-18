@@ -314,7 +314,7 @@ function ScopedStyles() {
         outline: none;
         transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
       }
-      .login-input::placeholder { color: var(--c-55); }
+      .login-input::placeholder { color: var(--t-55); }
       .login-input:focus {
         border-color: rgba(var(--ink),0.35);
         background: rgba(var(--ink),0.05);
@@ -325,7 +325,7 @@ function ScopedStyles() {
         position: absolute; right: 13px; top: 50%;
         transform: translateY(-50%);
         background: none; border: none; cursor: pointer;
-        color: var(--c-66); display: flex; align-items: center;
+        color: var(--t-66); display: flex; align-items: center;
         transition: color 0.18s ease;
       }
       .login-eye:hover { color: var(--c-fff); }

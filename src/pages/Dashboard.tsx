@@ -155,7 +155,7 @@ export default function Dashboard() {
         transition={{ duration: 0.3 }}
       >
         <div>
-          <p style={{ fontSize: '11px', color: 'var(--c-44)', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '6px' }}>
+          <p style={{ fontSize: '11px', color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '6px' }}>
             {dataStr}
           </p>
           <h1 style={{ fontSize: '28px', color: 'var(--c-fff)', lineHeight: 1.1 }}>{saudacao}</h1>
@@ -199,7 +199,7 @@ export default function Dashboard() {
                 {s.value}
               </p>
               <p style={{ fontSize: '13px', color: 'var(--c-a3)', marginTop: '4px' }}>{s.label}</p>
-              <p style={{ fontSize: '11px', color: 'var(--c-55)', marginTop: '2px' }}>{s.sub}</p>
+              <p style={{ fontSize: '11px', color: 'var(--t-55)', marginTop: '2px' }}>{s.sub}</p>
             </motion.div>
           )
         })}
@@ -219,9 +219,9 @@ export default function Dashboard() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 + i * 0.05, duration: 0.3 }}
             >
-              <Icon size={14} style={{ color: 'var(--c-55)', marginBottom: '10px' }} strokeWidth={1.75} />
+              <Icon size={14} style={{ color: 'var(--t-55)', marginBottom: '10px' }} strokeWidth={1.75} />
               <p style={{ fontSize: '18px', fontWeight: 700, color: 'var(--c-fff)', fontFamily: 'DM Sans, sans-serif' }}>{s.value}</p>
-              <p style={{ fontSize: '11px', color: 'var(--c-66)', marginTop: '4px' }}>{s.label}</p>
+              <p style={{ fontSize: '11px', color: 'var(--t-66)', marginTop: '4px' }}>{s.label}</p>
             </motion.div>
           )
         })}
@@ -232,7 +232,7 @@ export default function Dashboard() {
         {podeVerCard('top_servicos') && <div className="card">
           <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--c-fff)', marginBottom: '14px' }}>Serviços mais vendidos (mês)</p>
           {topServicos.length === 0 ? (
-            <p style={{ fontSize: '12px', color: 'var(--c-44)' }}>Sem vendas no mês.</p>
+            <p style={{ fontSize: '12px', color: 'var(--t-44)' }}>Sem vendas no mês.</p>
           ) : topServicos.map(s => (
             <div key={s.nome} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid var(--c-1a)' }}>
               <span style={{ fontSize: '13px', color: 'var(--c-a3)' }}>{s.nome}</span>
@@ -243,7 +243,7 @@ export default function Dashboard() {
         {podeVerCard('top_profissionais') && <div className="card">
           <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--c-fff)', marginBottom: '14px' }}>Profissionais — faturamento (mês)</p>
           {topProfissionais.length === 0 ? (
-            <p style={{ fontSize: '12px', color: 'var(--c-44)' }}>Sem vendas no mês.</p>
+            <p style={{ fontSize: '12px', color: 'var(--t-44)' }}>Sem vendas no mês.</p>
           ) : topProfissionais.map(p => (
             <div key={p.nome} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid var(--c-1a)' }}>
               <span style={{ fontSize: '13px', color: 'var(--c-a3)' }}>{p.nome}</span>
@@ -268,7 +268,7 @@ export default function Dashboard() {
           borderBottom: '1px solid var(--c-2a)',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Calendar size={15} style={{ color: 'var(--c-66)' }} strokeWidth={1.75} />
+            <Calendar size={15} style={{ color: 'var(--t-66)' }} strokeWidth={1.75} />
             <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--c-fff)' }}>Agenda de Hoje</span>
             <span style={{
               fontSize: '11px', fontWeight: 600,
@@ -280,7 +280,7 @@ export default function Dashboard() {
           </div>
           <button style={{
             display: 'flex', alignItems: 'center', gap: '4px',
-            fontSize: '12px', color: 'var(--c-55)', background: 'none', border: 'none',
+            fontSize: '12px', color: 'var(--t-55)', background: 'none', border: 'none',
             cursor: 'pointer', transition: 'color 0.15s',
           }}>
             Ver agenda <ChevronRight size={12} />
@@ -295,7 +295,7 @@ export default function Dashboard() {
           borderBottom: '1px solid var(--c-22)',
           fontSize: '10px',
           fontWeight: 600,
-          color: 'var(--c-44)',
+          color: 'var(--t-44)',
           textTransform: 'uppercase',
           letterSpacing: '0.1em',
           background: 'var(--header-bg)',
@@ -308,7 +308,7 @@ export default function Dashboard() {
 
         {/* Rows */}
         {loading ? (
-          <div style={{ padding: '48px', textAlign: 'center', color: 'var(--c-55)', fontSize: '13px' }}>
+          <div style={{ padding: '48px', textAlign: 'center', color: 'var(--t-55)', fontSize: '13px' }}>
             Carregando...
           </div>
         ) : agenda.map((ag, i) => {
@@ -334,7 +334,7 @@ export default function Dashboard() {
               </div>
               <div>
                 <p style={{ fontSize: '13px', fontWeight: 500, color: 'var(--c-fff)' }}>{ag.cliente?.nome}</p>
-                <p style={{ fontSize: '11px', color: 'var(--c-55)', marginTop: '2px' }}>{ag.servico?.nome}</p>
+                <p style={{ fontSize: '11px', color: 'var(--t-55)', marginTop: '2px' }}>{ag.servico?.nome}</p>
               </div>
               <div style={{ fontSize: '13px', color: 'var(--c-a3)', display: 'flex', alignItems: 'center' }}>
                 {ag.profissional?.nome}

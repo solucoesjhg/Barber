@@ -34,11 +34,11 @@ function Linha({ label, value, bold, indent, pct, delta }: { label: string; valu
       <span style={{ fontSize: bold ? '13px' : '13px', fontWeight: bold ? 700 : 400, color: bold ? 'var(--c-fff)' : 'var(--c-a3)', paddingLeft: indent ? '16px' : 0 }}>
         {label}
       </span>
-      <span style={{ fontSize: '12px', color: 'var(--c-55)', textAlign: 'right' }}>{pct != null ? `${pct.toFixed(1)}%` : ''}</span>
+      <span style={{ fontSize: '12px', color: 'var(--t-55)', textAlign: 'right' }}>{pct != null ? `${pct.toFixed(1)}%` : ''}</span>
       <span style={{ fontSize: bold ? '14px' : '13px', fontWeight: bold ? 700 : 500, color: bold ? 'var(--c-fff)' : 'var(--c-a3)', textAlign: 'right', fontFamily: 'DM Sans, sans-serif' }}>
         {formatCurrency(value)}
       </span>
-      <span style={{ fontSize: '11px', textAlign: 'right', color: delta == null ? 'var(--c-33)' : delta > 0 ? 'var(--c-fff)' : delta < 0 ? 'var(--c-66)' : 'var(--c-44)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '3px' }}>
+      <span style={{ fontSize: '11px', textAlign: 'right', color: delta == null ? 'var(--c-33)' : delta > 0 ? 'var(--c-fff)' : delta < 0 ? 'var(--t-66)' : 'var(--t-44)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '3px' }}>
         {delta != null && (delta > 0 ? <TrendingUp size={11} /> : delta < 0 ? <TrendingDown size={11} /> : <Minus size={11} />)}
         {delta != null && `${delta > 0 ? '+' : ''}${delta.toFixed(0)}%`}
       </span>
@@ -93,7 +93,7 @@ export default function DRE() {
       <div className="page-header-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
         <div>
           <h1 style={{ fontSize: '24px', color: 'var(--c-fff)' }}>DRE Gerencial</h1>
-          <p style={{ fontSize: '13px', color: 'var(--c-55)', marginTop: '3px' }}>{rotuloIntervalo(periodo)} · comparado ao período anterior</p>
+          <p style={{ fontSize: '13px', color: 'var(--t-55)', marginTop: '3px' }}>{rotuloIntervalo(periodo)} · comparado ao período anterior</p>
         </div>
         <div className="no-print" style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
           <FiltroPeriodo valor={periodo} onChange={v => v && setPeriodo(v)} />
@@ -106,22 +106,22 @@ export default function DRE() {
       <DreEstilos />
 
       {loading ? (
-        <div className="card" style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>Carregando...</div>
+        <div className="card" style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>Carregando...</div>
       ) : error ? (
-        <div className="card" style={{ padding: '56px', textAlign: 'center', color: 'var(--c-66)', fontSize: '13px' }}>
+        <div className="card" style={{ padding: '56px', textAlign: 'center', color: 'var(--t-66)', fontSize: '13px' }}>
           {error}
           <div style={{ marginTop: '16px' }}>
             <button className="btn btn-secondary btn-sm" onClick={carregar}>Tentar novamente</button>
           </div>
         </div>
       ) : !dre ? (
-        <div className="card" style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>Nenhum dado disponível.</div>
+        <div className="card" style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>Nenhum dado disponível.</div>
       ) : (
         <motion.div id="area-impressao" className="card" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} style={{ padding: '24px 28px' }}>
           <div style={{
             display: 'grid', gridTemplateColumns: '1fr 90px 110px 100px',
             padding: '0 0 10px', borderBottom: '1px solid var(--c-2a)', marginBottom: '4px',
-            fontSize: '10px', fontWeight: 600, color: 'var(--c-44)', textTransform: 'uppercase', letterSpacing: '0.08em',
+            fontSize: '10px', fontWeight: 600, color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.08em',
           }}>
             <span>Linha</span><span style={{ textAlign: 'right' }}>% receita</span><span style={{ textAlign: 'right' }}>Valor</span><span style={{ textAlign: 'right' }}>vs. anterior</span>
           </div>
@@ -145,7 +145,7 @@ export default function DRE() {
 
           <div style={{ marginTop: '18px' }}>
             {dre.despesas_por_categoria.length === 0 ? (
-              <p style={{ fontSize: '12px', color: 'var(--c-44)', padding: '8px 0' }}>Nenhuma despesa paga no período.</p>
+              <p style={{ fontSize: '12px', color: 'var(--t-44)', padding: '8px 0' }}>Nenhuma despesa paga no período.</p>
             ) : dre.despesas_por_categoria.map(d => (
               <Linha key={d.categoria} label={d.categoria} value={-d.valor} indent pct={dre.receita_bruta ? d.valor / dre.receita_bruta * 100 : 0} />
             ))}
@@ -159,7 +159,7 @@ export default function DRE() {
                 {formatCurrency(dre.resultado_operacional)}
               </span>
             </div>
-            <p style={{ fontSize: '11px', color: 'var(--c-44)', marginTop: '4px', textAlign: 'right' }}>
+            <p style={{ fontSize: '11px', color: 'var(--t-44)', marginTop: '4px', textAlign: 'right' }}>
               {dre.receita_bruta ? (dre.resultado_operacional / dre.receita_bruta * 100).toFixed(1) : '0'}% da receita bruta
             </p>
           </div>

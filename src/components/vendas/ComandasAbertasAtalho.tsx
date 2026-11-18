@@ -70,9 +70,9 @@ export default function ComandasAbertasAtalho() {
             largura={560}
           >
             {lista === null ? (
-              <p style={{ fontSize: '13px', color: 'var(--c-55)', padding: '24px 0', textAlign: 'center' }}>Carregando...</p>
+              <p style={{ fontSize: '13px', color: 'var(--t-55)', padding: '24px 0', textAlign: 'center' }}>Carregando...</p>
             ) : qtd === 0 ? (
-              <p style={{ fontSize: '13px', color: 'var(--c-55)', padding: '24px 0', textAlign: 'center' }}>
+              <p style={{ fontSize: '13px', color: 'var(--t-55)', padding: '24px 0', textAlign: 'center' }}>
                 Nenhuma comanda aberta. Para deixar uma aberta, use "Deixar aberta" na venda.
               </p>
             ) : (
@@ -88,7 +88,7 @@ export default function ComandasAbertasAtalho() {
                       </span>
                     </span>
                     <strong className="valor-num" style={{ fontSize: '14px', color: 'var(--c-fff)', flexShrink: 0 }}>{formatCurrency(totalDe(c))}</strong>
-                    <ChevronRight size={14} style={{ color: 'var(--c-55)', flexShrink: 0 }} />
+                    <ChevronRight size={14} style={{ color: 'var(--t-55)', flexShrink: 0 }} />
                   </button>
                 ))}
               </div>

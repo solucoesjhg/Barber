@@ -272,7 +272,7 @@ export default function PagamentosEditor({ linhas, onChange, total, taxas, permi
         <button type="button" className="btn btn-ghost btn-sm" onClick={dividir} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
           <Plus size={12} /> Dividir em outra forma
         </button>
-        {dividido && <span style={{ fontSize: '12px', color: 'var(--c-66)' }}>Total da venda: {formatCurrency(total)}</span>}
+        {dividido && <span style={{ fontSize: '12px', color: 'var(--t-66)' }}>Total da venda: {formatCurrency(total)}</span>}
       </div>
     </div>
   )

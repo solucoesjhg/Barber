@@ -378,7 +378,7 @@ export default function Produtos() {
       <div className="page-header-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '28px' }}>
         <div>
           <h1 style={{ fontSize: '24px', color: 'var(--c-fff)' }}>Produtos & Serviços</h1>
-          <p style={{ fontSize: '13px', color: 'var(--c-55)', marginTop: '3px' }}>
+          <p style={{ fontSize: '13px', color: 'var(--t-55)', marginTop: '3px' }}>
             {secao === 'produtos' ? 'Estoque da conveniência' : 'Serviços oferecidos'}
           </p>
         </div>
@@ -434,7 +434,7 @@ export default function Produtos() {
               borderRadius: '7px',
               border: secao === s ? '1px solid var(--c-fff)' : '1px solid transparent',
               background: secao === s ? 'rgba(var(--ink),0.07)' : 'transparent',
-              color: secao === s ? 'var(--c-fff)' : 'var(--c-55)',
+              color: secao === s ? 'var(--c-fff)' : 'var(--t-55)',
               fontSize: '13px',
               fontWeight: secao === s ? 600 : 400,
               cursor: 'pointer',
@@ -450,7 +450,7 @@ export default function Produtos() {
       <AnimatePresence mode="wait">
         {secao === 'produtos' ? (
           <motion.div key="produtos" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-            {error && <p style={{ fontSize: '12px', color: 'var(--c-66)', marginBottom: '16px' }}>{error}</p>}
+            {error && <p style={{ fontSize: '12px', color: 'var(--t-66)', marginBottom: '16px' }}>{error}</p>}
             {resultadoImportacao && (
               <motion.div
                 initial={{ opacity: 0, y: -8 }}
@@ -473,7 +473,7 @@ export default function Produtos() {
                   {resultadoImportacao.erros.length > 0 && (
                     <ul style={{ marginTop: '6px', paddingLeft: '18px' }}>
                       {resultadoImportacao.erros.map((e, i) => (
-                        <li key={i} style={{ fontSize: '11px', color: 'var(--c-66)' }}>{e}</li>
+                        <li key={i} style={{ fontSize: '11px', color: 'var(--t-66)' }}>{e}</li>
                       ))}
                     </ul>
                   )}
@@ -510,7 +510,7 @@ export default function Produtos() {
                 gap: '12px',
                 padding: '10px 20px',
                 borderBottom: '1px solid var(--c-22)',
-                fontSize: '10px', fontWeight: 600, color: 'var(--c-44)',
+                fontSize: '10px', fontWeight: 600, color: 'var(--t-44)',
                 textTransform: 'uppercase', letterSpacing: '0.1em',
                 background: 'var(--header-bg)',
                 alignItems: 'center',
@@ -523,7 +523,7 @@ export default function Produtos() {
               </div>
 
               {produtos.length === 0 ? (
-                <div style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>
+                <div style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>
                   Nenhum produto cadastrado.
                 </div>
               ) : produtos.map((p, i) => {
@@ -559,7 +559,7 @@ export default function Produtos() {
                         {p.foto_url ? (
                           <img src={p.foto_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                         ) : (
-                          <Package size={13} style={{ color: 'var(--c-44)' }} />
+                          <Package size={13} style={{ color: 'var(--t-44)' }} />
                         )}
                       </div>
                       <div style={{ minWidth: 0 }}>
@@ -567,8 +567,8 @@ export default function Produtos() {
                         {detalhes && <p className="subtexto texto-cortado">{detalhes}</p>}
                       </div>
                     </div>
-                    <span className="texto-cortado" style={{ fontSize: '12px', color: 'var(--c-66)' }}>{CAT_LABEL[p.categoria]}</span>
-                    {verCusto && <span className="valor-num" style={{ fontSize: '13px', color: 'var(--c-55)', textAlign: 'right' }}>{formatCurrency(p.preco_custo)}</span>}
+                    <span className="texto-cortado" style={{ fontSize: '12px', color: 'var(--t-66)' }}>{CAT_LABEL[p.categoria]}</span>
+                    {verCusto && <span className="valor-num" style={{ fontSize: '13px', color: 'var(--t-55)', textAlign: 'right' }}>{formatCurrency(p.preco_custo)}</span>}
                     <span className="valor-num" style={{ fontSize: '13px', color: 'var(--c-a3)', fontWeight: 500, textAlign: 'right' }}>{formatCurrency(p.preco_venda)}</span>
                     <div style={{ minWidth: 0 }}>
                       <p style={{ fontSize: '13px', fontWeight: 600, color: baixo ? 'var(--c-fff)' : 'var(--c-a3)', display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -649,7 +649,7 @@ export default function Produtos() {
                               overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0,
                             }}>{p.nome}</h3>
                           </div>
-                          {detalhes && <p className="entity-subtle" style={{ fontSize: '11px', color: 'var(--c-55)', marginTop: '2px' }}>{detalhes}</p>}
+                          {detalhes && <p className="entity-subtle" style={{ fontSize: '11px', color: 'var(--t-55)', marginTop: '2px' }}>{detalhes}</p>}
                         </div>
                         <button
                           className={`status-pill${p.ativo ? '' : ' inativo'}`}
@@ -665,23 +665,23 @@ export default function Produtos() {
 
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
                         <div>
-                          <p style={{ fontSize: '10px', color: 'var(--c-44)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '2px' }}>Categoria</p>
+                          <p style={{ fontSize: '10px', color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '2px' }}>Categoria</p>
                           <p style={{ fontSize: '13px', color: 'var(--c-a3)', textTransform: 'capitalize' }}>{CAT_LABEL[p.categoria]}</p>
                         </div>
                         <div>
-                          <p style={{ fontSize: '10px', color: 'var(--c-44)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '2px' }}>Estoque</p>
+                          <p style={{ fontSize: '10px', color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '2px' }}>Estoque</p>
                           <p style={{ fontSize: '13px', color: baixo ? 'var(--c-fff)' : 'var(--c-a3)', fontWeight: baixo ? 700 : 400 }}>
                             {p.estoque_atual} {p.unidade} {baixo && <AlertTriangle size={11} style={{ marginLeft: '2px', color: 'var(--c-77)', verticalAlign: 'middle' }} />}
                           </p>
                         </div>
                         {verCusto && (
                           <div>
-                            <p style={{ fontSize: '10px', color: 'var(--c-44)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '2px' }}>Custo</p>
-                            <p style={{ fontSize: '13px', color: 'var(--c-55)' }}>{formatCurrency(p.preco_custo)}</p>
+                            <p style={{ fontSize: '10px', color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '2px' }}>Custo</p>
+                            <p style={{ fontSize: '13px', color: 'var(--t-55)' }}>{formatCurrency(p.preco_custo)}</p>
                           </div>
                         )}
                         <div>
-                          <p style={{ fontSize: '10px', color: 'var(--c-44)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '2px' }}>Venda</p>
+                          <p style={{ fontSize: '10px', color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '2px' }}>Venda</p>
                           <p style={{ fontSize: '13px', color: 'var(--c-a3)', fontWeight: 500 }}>{formatCurrency(p.preco_venda)}</p>
                         </div>
                       </div>
@@ -722,7 +722,7 @@ export default function Produtos() {
               <ItemSelecao rotulo="Valor de venda" valor={formatCurrency(produtos.filter(p => selecao.tem(p.id)).reduce((s, p) => s + p.estoque_atual * p.preco_venda, 0))} />
             </BarraSelecao>
             {produtos.length === 0 && (
-              <div className="card mobile-only-grid" style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>
+              <div className="card mobile-only-grid" style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>
                 Nenhum produto cadastrado.
               </div>
             )}
@@ -735,7 +735,7 @@ export default function Produtos() {
                 minWidth: '720px', gridTemplateColumns: COLUNAS_SERVICO, gap: '12px', alignItems: 'center',
                 padding: '10px 20px',
                 borderBottom: '1px solid var(--c-22)',
-                fontSize: '10px', fontWeight: 600, color: 'var(--c-44)',
+                fontSize: '10px', fontWeight: 600, color: 'var(--t-44)',
                 textTransform: 'uppercase', letterSpacing: '0.1em',
                 background: 'var(--header-bg)',
               }}>
@@ -743,11 +743,11 @@ export default function Produtos() {
               </div>
 
               {loading ? (
-                <div style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>
+                <div style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>
                   Carregando...
                 </div>
               ) : servicos.length === 0 ? (
-                <div style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>
+                <div style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>
                   Nenhum serviço cadastrado.
                 </div>
               ) : servicos.map((s, i) => (
@@ -766,15 +766,15 @@ export default function Produtos() {
                   whileHover={{ backgroundColor: 'rgba(var(--ink),0.02)' }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                    <Scissors size={13} style={{ color: 'var(--c-44)', flexShrink: 0 }} />
+                    <Scissors size={13} style={{ color: 'var(--t-44)', flexShrink: 0 }} />
                     <div style={{ minWidth: 0 }}>
                       <p className="texto-cortado" style={{ fontSize: '13px', fontWeight: 500, color: 'var(--c-fff)' }}>{s.nome}</p>
                       {s.categoria && <p className="subtexto texto-cortado">{s.categoria}</p>}
                     </div>
                   </div>
                   <span className="valor-num" style={{ fontSize: '13px', color: 'var(--c-a3)', fontWeight: 500, textAlign: 'right' }}>{s.preco_na_venda ? 'Na venda' : formatCurrency(s.preco)}</span>
-                  <span style={{ fontSize: '12px', color: 'var(--c-66)' }}>{s.duracao_minutos} min</span>
-                  <span style={{ fontSize: '12px', color: 'var(--c-66)' }}>{s.comissao_percentual != null ? `${s.comissao_percentual}%` : '—'}</span>
+                  <span style={{ fontSize: '12px', color: 'var(--t-66)' }}>{s.duracao_minutos} min</span>
+                  <span style={{ fontSize: '12px', color: 'var(--t-66)' }}>{s.comissao_percentual != null ? `${s.comissao_percentual}%` : '—'}</span>
                   <span className="texto-cortado" style={{ fontSize: '12px', color: 'var(--c-a3)' }} title={s.profissionais?.map(p => p.nome).join(', ')}>
                     {s.profissionais && s.profissionais.length > 0 ? s.profissionais.map(p => p.nome).join(', ') : <span style={{ color: 'var(--c-33)' }}>—</span>}
                   </span>
@@ -819,7 +819,7 @@ export default function Produtos() {
                           fontSize: '14px', fontWeight: 600, color: 'var(--c-fff)', fontFamily: 'DM Sans, sans-serif',
                           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                         }}>{s.nome}</h3>
-                        {s.categoria && <p className="entity-subtle" style={{ fontSize: '11px', color: 'var(--c-55)', marginTop: '2px' }}>{s.categoria}</p>}
+                        {s.categoria && <p className="entity-subtle" style={{ fontSize: '11px', color: 'var(--t-55)', marginTop: '2px' }}>{s.categoria}</p>}
                       </div>
                       <button
                         className={`status-pill${s.ativo ? '' : ' inativo'}`}
@@ -835,16 +835,16 @@ export default function Produtos() {
 
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
                       <div>
-                        <p style={{ fontSize: '10px', color: 'var(--c-44)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '2px' }}>Preço</p>
+                        <p style={{ fontSize: '10px', color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '2px' }}>Preço</p>
                         <p style={{ fontSize: '13px', color: 'var(--c-a3)', fontWeight: 500 }}>{s.preco_na_venda ? 'Na venda' : formatCurrency(s.preco)}</p>
                       </div>
                       <div>
-                        <p style={{ fontSize: '10px', color: 'var(--c-44)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '2px' }}>Duração</p>
-                        <p style={{ fontSize: '13px', color: 'var(--c-66)' }}>{s.duracao_minutos} min</p>
+                        <p style={{ fontSize: '10px', color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '2px' }}>Duração</p>
+                        <p style={{ fontSize: '13px', color: 'var(--t-66)' }}>{s.duracao_minutos} min</p>
                       </div>
                       <div>
-                        <p style={{ fontSize: '10px', color: 'var(--c-44)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '2px' }}>Comissão</p>
-                        <p style={{ fontSize: '13px', color: 'var(--c-66)' }}>{s.comissao_percentual != null ? `${s.comissao_percentual}%` : '—'}</p>
+                        <p style={{ fontSize: '10px', color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '2px' }}>Comissão</p>
+                        <p style={{ fontSize: '13px', color: 'var(--t-66)' }}>{s.comissao_percentual != null ? `${s.comissao_percentual}%` : '—'}</p>
                       </div>
                     </div>
 
@@ -874,7 +874,7 @@ export default function Produtos() {
               </div>
             )}
             {!loading && servicos.length === 0 && (
-              <div className="card mobile-only-grid" style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>
+              <div className="card mobile-only-grid" style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>
                 Nenhum serviço cadastrado.
               </div>
             )}
@@ -1005,7 +1005,7 @@ export default function Produtos() {
                           <span className="opcao-caixa">{checked && <Check size={10} strokeWidth={3} />}</span>
                           <span style={{ minWidth: 0 }}>
                             <span className="texto-cortado" style={{ display: 'block', fontSize: '13px', color: 'var(--c-fff)' }}>{p.nome}</span>
-                            <span className="texto-cortado" style={{ display: 'block', fontSize: '11px', color: 'var(--c-55)' }}>{p.especialidade}{p.ativo ? '' : ' · inativo'}</span>
+                            <span className="texto-cortado" style={{ display: 'block', fontSize: '11px', color: 'var(--t-55)' }}>{p.especialidade}{p.ativo ? '' : ' · inativo'}</span>
                           </span>
                         </button>
                       )

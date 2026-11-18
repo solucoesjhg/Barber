@@ -603,7 +603,7 @@ export default function Vendas() {
         <div className="page-header-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
           <div>
             <h1 style={{ fontSize: '24px', color: 'var(--c-fff)' }}>Vendas</h1>
-            <p style={{ fontSize: '13px', color: 'var(--c-55)', marginTop: '3px' }}>
+            <p style={{ fontSize: '13px', color: 'var(--t-55)', marginTop: '3px' }}>
               {loadingVendas ? 'Carregando...'
                 : modoProfissional
                   ? `Vendas em que você atendeu · ${fechadas.length} ${fechadas.length === 1 ? 'venda' : 'vendas'} · ${formatCurrency(totalMeusItens)} nos seus itens`
@@ -624,7 +624,7 @@ export default function Vendas() {
             <Search size={13} />
             <input placeholder="Buscar cliente..." value={buscaLista} onChange={e => setBuscaLista(e.target.value)} />
             {buscaLista && (
-              <button onClick={() => setBuscaLista('')} aria-label="Limpar busca" style={{ background: 'none', border: 'none', color: 'var(--c-55)', cursor: 'pointer', display: 'flex' }}>
+              <button onClick={() => setBuscaLista('')} aria-label="Limpar busca" style={{ background: 'none', border: 'none', color: 'var(--t-55)', cursor: 'pointer', display: 'flex' }}>
                 <X size={12} />
               </button>
             )}
@@ -662,7 +662,7 @@ export default function Vendas() {
           <div className="list-header" style={{
             display: 'grid', minWidth: '680px', gridTemplateColumns: COLUNAS_LISTA, gap: '12px',
             padding: '10px 20px', borderBottom: '1px solid var(--c-22)', alignItems: 'center',
-            fontSize: '10px', fontWeight: 600, color: 'var(--c-44)', textTransform: 'uppercase', letterSpacing: '0.1em',
+            fontSize: '10px', fontWeight: 600, color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.1em',
             background: 'var(--header-bg)',
           }}>
             <span className="celula-check">
@@ -672,9 +672,9 @@ export default function Vendas() {
           </div>
 
           {loadingVendas ? (
-            <div style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>Carregando...</div>
+            <div style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>Carregando...</div>
           ) : vendasFiltradas.length === 0 ? (
-            <div style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>
+            <div style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>
               {buscaLista ? 'Nenhuma venda encontrada.' : `Nenhuma venda no período (${rotuloIntervalo(periodo)}).`}
             </div>
           ) : vendasFiltradas.map((v, i) => (
@@ -725,7 +725,7 @@ export default function Vendas() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <p className="entity-title texto-cortado" style={{ fontSize: '14px', color: 'var(--c-fff)', fontWeight: 600 }}>{v.cliente_nome ?? 'Balcão'}</p>
-                    <p className="entity-subtle" style={{ fontSize: '11px', color: 'var(--c-55)', marginTop: '2px' }}>
+                    <p className="entity-subtle" style={{ fontSize: '11px', color: 'var(--t-55)', marginTop: '2px' }}>
                       {formatDate(v.data)} · {modoProfissional ? `seus itens ${formatCurrency(valorMeusItens(v))}` : nomeUsuarioVenda(v.usuario_id)}
                     </p>
                   </div>
@@ -778,7 +778,7 @@ export default function Vendas() {
 
         <button
           onClick={sairDaVenda}
-          style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--c-66)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, marginBottom: '10px', flexShrink: 0, fontFamily: 'inherit' }}
+          style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--t-66)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, marginBottom: '10px', flexShrink: 0, fontFamily: 'inherit' }}
         >
           <ArrowLeft size={13} /> {editando ? 'Cancelar edição' : origemAgenda ? 'Voltar para a Agenda' : 'Vendas'}
         </button>
@@ -793,7 +793,7 @@ export default function Vendas() {
             border: '1px solid var(--c-25)',
             borderRadius: '8px',
           }}>
-            <Search size={13} style={{ color: 'var(--c-44)', flexShrink: 0 }} />
+            <Search size={13} style={{ color: 'var(--t-44)', flexShrink: 0 }} />
             <input
               style={{ flex: 1, background: 'transparent', border: 'none', outline: 'none', fontSize: '13px', color: 'var(--c-fff)', fontFamily: 'inherit' }}
               placeholder="Buscar produto ou serviço, ou ler código..."
@@ -803,7 +803,7 @@ export default function Vendas() {
               autoFocus
             />
             {search && (
-              <button onClick={() => setSearch('')} style={{ background: 'none', border: 'none', color: 'var(--c-44)', cursor: 'pointer', padding: '2px', display: 'flex' }}>
+              <button onClick={() => setSearch('')} style={{ background: 'none', border: 'none', color: 'var(--t-44)', cursor: 'pointer', padding: '2px', display: 'flex' }}>
                 <X size={12} />
               </button>
             )}
@@ -827,18 +827,18 @@ export default function Vendas() {
           <p className="aviso-info" style={{ marginTop: '-8px', marginBottom: '12px', flexShrink: 0, ...(estoqueZerado === 'bloquear' ? { borderColor: '#ef4444', color: '#ef4444' } : {}) }}>{avisoEstoque}</p>
         )}
         {scanAviso && (
-          <p style={{ fontSize: '12px', color: 'var(--c-66)', marginTop: '-8px', marginBottom: '12px', flexShrink: 0 }}>{scanAviso}</p>
+          <p style={{ fontSize: '12px', color: 'var(--t-66)', marginTop: '-8px', marginBottom: '12px', flexShrink: 0 }}>{scanAviso}</p>
         )}
 
         {/* Serviços e produtos em seções separadas */}
         <div className="pdv-catalog-content" style={{ flex: 1, overflowY: 'auto', paddingBottom: '16px' }}>
           {!buscando && (
-            <p style={{ fontSize: '11px', color: 'var(--c-55)', marginBottom: '8px' }}>
+            <p style={{ fontSize: '11px', color: 'var(--t-55)', marginBottom: '8px' }}>
               Os {TOP_CATALOGO} mais vendidos de cada · use a busca (ou o leitor de código) para os demais
             </p>
           )}
           {catServicos.length === 0 && catProdutos.length === 0 ? (
-            <div style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>
+            <div style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>
               Nenhum produto ou serviço encontrado.
             </div>
           ) : ([['Serviços', catServicos], ['Produtos', catProdutos]] as [string, ItemCatalogo[]][]).filter(([, lista]) => lista.length > 0).map(([titulo, lista]) => (
@@ -859,13 +859,13 @@ export default function Vendas() {
                   whileTap={{ scale: 0.97 }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '3px' }}>
-                    {item.tipo === 'servico' ? <Scissors size={11} style={{ color: 'var(--c-55)' }} /> : <Package size={11} style={{ color: 'var(--c-55)' }} />}
-                    <span style={{ fontSize: '9px', color: 'var(--c-55)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                    {item.tipo === 'servico' ? <Scissors size={11} style={{ color: 'var(--t-55)' }} /> : <Package size={11} style={{ color: 'var(--t-55)' }} />}
+                    <span style={{ fontSize: '9px', color: 'var(--t-55)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                       {item.tipo === 'servico' ? 'Serviço' : 'Produto'}
                     </span>
                   </div>
                   <p className="texto-cortado" title={item.dado.nome} style={{ fontSize: '12px', fontWeight: 600, color: 'var(--c-fff)', marginBottom: '2px' }}>{item.dado.nome}</p>
-                  <p style={{ fontSize: '10px', color: baixo ? 'var(--c-a3)' : 'var(--c-55)' }}>
+                  <p style={{ fontSize: '10px', color: baixo ? 'var(--c-a3)' : 'var(--t-55)' }}>
                     {item.tipo === 'servico'
                       ? `${item.dado.duracao_minutos} min`
                       : `${item.dado.estoque_atual} ${item.dado.unidade} em estoque`}
@@ -897,7 +897,7 @@ export default function Vendas() {
       }}>
         <div style={{ padding: '18px 20px', borderBottom: '1px solid var(--c-22)', flexShrink: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {editando ? <Pencil size={14} style={{ color: 'var(--c-55)' }} /> : <ShoppingCart size={15} style={{ color: 'var(--c-55)' }} />}
+            {editando ? <Pencil size={14} style={{ color: 'var(--t-55)' }} /> : <ShoppingCart size={15} style={{ color: 'var(--t-55)' }} />}
             <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--c-fff)' }}>{editando ? 'Editando venda' : comandaAbertaId ? 'Comanda aberta' : 'Comanda'}</span>
             {cart.length > 0 && (
               <span style={{
@@ -909,11 +909,11 @@ export default function Vendas() {
             )}
           </div>
           {editando && edicao && (
-            <p style={{ fontSize: '11px', color: 'var(--c-66)', marginTop: '6px' }}>Venda de {formatDateTime(edicao.created_at ?? edicao.data)}</p>
+            <p style={{ fontSize: '11px', color: 'var(--t-66)', marginTop: '6px' }}>Venda de {formatDateTime(edicao.created_at ?? edicao.data)}</p>
           )}
           {origemAgenda && (
             <p style={{ fontSize: '11px', color: 'var(--c-a3)', marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <CalendarDays size={12} style={{ color: 'var(--c-55)', flexShrink: 0 }} />
+              <CalendarDays size={12} style={{ color: 'var(--t-55)', flexShrink: 0 }} />
               <span className="texto-cortado">Agenda: {origemAgenda.descricao}</span>
             </p>
           )}
@@ -975,7 +975,7 @@ export default function Vendas() {
                       />
                     </label>
                   ) : (
-                    <p style={{ fontSize: '11px', color: 'var(--c-55)', marginTop: '2px' }}>{formatCurrency(item.preco_unitario)}</p>
+                    <p style={{ fontSize: '11px', color: 'var(--t-55)', marginTop: '2px' }}>{formatCurrency(item.preco_unitario)}</p>
                   )}
                   {profissionais.length > 0 && (
                     <div style={{ marginTop: '6px', width: '100%', minWidth: '170px' }}>
@@ -993,7 +993,7 @@ export default function Vendas() {
                   <button
                     onClick={() => changeQty(item.id, -1)}
                     aria-label="Diminuir quantidade"
-                    style={{ width: '22px', height: '22px', borderRadius: '5px', border: '1px solid var(--c-33)', background: 'transparent', color: 'var(--c-66)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                    style={{ width: '22px', height: '22px', borderRadius: '5px', border: '1px solid var(--c-33)', background: 'transparent', color: 'var(--t-66)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                   >
                     <Minus size={10} />
                   </button>
@@ -1001,7 +1001,7 @@ export default function Vendas() {
                   <button
                     onClick={() => changeQty(item.id, 1)}
                     aria-label="Aumentar quantidade"
-                    style={{ width: '22px', height: '22px', borderRadius: '5px', border: '1px solid var(--c-33)', background: 'transparent', color: 'var(--c-66)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                    style={{ width: '22px', height: '22px', borderRadius: '5px', border: '1px solid var(--c-33)', background: 'transparent', color: 'var(--t-66)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                   >
                     <Plus size={10} />
                   </button>
@@ -1023,7 +1023,7 @@ export default function Vendas() {
           )}
           {podeDarDesconto && cart.length > 0 && (
             <div className="pdv-desconto">
-              <span>Desconto{descontoMaximo != null && <span style={{ color: passouLimiteDesconto ? '#ef4444' : 'var(--c-55)' }}> (até {descontoMaximo}%)</span>}</span>
+              <span>Desconto{descontoMaximo != null && <span style={{ color: passouLimiteDesconto ? '#ef4444' : 'var(--t-55)' }}> (até {descontoMaximo}%)</span>}</span>
               <input
                 type="number" min={0} step={descontoPct ? 1 : 0.01} inputMode="decimal" placeholder="0"
                 aria-label="Desconto" value={descontoTexto} onChange={e => setDescontoTexto(e.target.value)}
@@ -1102,7 +1102,7 @@ export default function Vendas() {
                   <span style={{ fontSize: '20px', fontWeight: 700, color: 'var(--c-fff)' }}>{formatCurrency(cobrado)}</span>
                 </span>
               </div>
-              {semComissao && <p style={{ fontSize: '12px', color: 'var(--c-66)', marginBottom: '12px' }}>Esta venda não vai gerar comissão.</p>}
+              {semComissao && <p style={{ fontSize: '12px', color: 'var(--t-66)', marginBottom: '12px' }}>Esta venda não vai gerar comissão.</p>}
               {error && ehErroSemCaixa(error)
                 ? <AbrirCaixaRapido onAberto={() => { setError(''); finalizarVenda() }} />
                 : error && <p style={{ fontSize: '12px', color: 'var(--c-a3)', marginBottom: '12px' }}>{error}</p>}

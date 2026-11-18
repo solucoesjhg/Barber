@@ -88,7 +88,7 @@ export default function PagamentoTaxa({ forma, parcelas, onParcelas, maquininhaI
           {repassar && linha('Acréscimo da taxa (cliente paga)', `+ ${formatCurrency(c.acrescimo)}`)}
           {linha(`Taxa ${maq ? maq.nome : 'da maquininha'} (${formatarPercentual(pct)})`, `− ${formatCurrency(c.taxa)}`)}
           {linha('A loja recebe', formatCurrency(c.liquido), true)}
-          {!repassar && taxas.descontaComissao && <span style={{ color: 'var(--c-66)' }}>A taxa é descontada da base da comissão.</span>}
+          {!repassar && taxas.descontaComissao && <span style={{ color: 'var(--t-66)' }}>A taxa é descontada da base da comissão.</span>}
         </div>
       )}
     </div>

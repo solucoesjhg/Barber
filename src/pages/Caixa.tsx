@@ -180,7 +180,7 @@ export default function Caixa() {
   const resultadoRef = useModalKeyboard(!!resultadoFechamento, () => setResultadoFechamento(null))
 
   if (loading) {
-    return <div className="page"><p style={{ color: 'var(--c-44)', fontSize: '13px' }}>Carregando...</p></div>
+    return <div className="page"><p style={{ color: 'var(--t-44)', fontSize: '13px' }}>Carregando...</p></div>
   }
 
   return (
@@ -188,7 +188,7 @@ export default function Caixa() {
       <div className="page-header-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '28px' }}>
         <div>
           <h1 style={{ fontSize: '24px', color: 'var(--c-fff)' }}>Caixa</h1>
-          <p style={{ fontSize: '13px', color: 'var(--c-55)', marginTop: '3px' }}>
+          <p style={{ fontSize: '13px', color: 'var(--t-55)', marginTop: '3px' }}>
             {sessao
               ? `Caixa da loja · aberto desde ${formatDateTime(sessao.aberto_em)}${nomes[sessao.usuario_id] ? ` por ${nomes[sessao.usuario_id]}` : ''}`
               : 'Nenhum caixa aberto'}
@@ -207,14 +207,14 @@ export default function Caixa() {
 
       {!sessao ? (
         <div className="card" style={{ padding: '56px', textAlign: 'center' }}>
-          <p style={{ fontSize: '14px', color: 'var(--c-55)' }}>O caixa está fechado.</p>
+          <p style={{ fontSize: '14px', color: 'var(--t-55)' }}>O caixa está fechado.</p>
           {fechadoAuto && (
             <p className="aviso-info" style={{ margin: '12px auto 0', maxWidth: '440px', textAlign: 'left' }}>
               O último caixa foi fechado automaticamente em {formatDateTime(fechadoAuto.fechado_em!)}, no horário de fechamento da loja.
               Saldo esperado: {formatCurrency(Number(fechadoAuto.saldo_esperado ?? 0))}. Confira a gaveta e avise o gerente se houver diferença.
             </p>
           )}
-          <p style={{ fontSize: '12px', color: 'var(--c-44)', marginTop: '6px' }}>
+          <p style={{ fontSize: '12px', color: 'var(--t-44)', marginTop: '6px' }}>
             {podeEditar ? 'Abra o caixa da loja uma vez: todas as vendas e movimentos da equipe entram nele até ele ser fechado.' : 'Peça a quem cuida do caixa para abrir o caixa da loja.'}
           </p>
         </div>
@@ -254,7 +254,7 @@ export default function Caixa() {
             <div className="list-header" style={{
               display: 'grid', minWidth: '560px', gridTemplateColumns: '22px minmax(200px, 1fr) 120px 70px 120px', gap: '12px', alignItems: 'center',
               padding: '10px 20px', borderBottom: '1px solid var(--c-22)',
-              fontSize: '10px', fontWeight: 600, color: 'var(--c-44)', textTransform: 'uppercase', letterSpacing: '0.1em',
+              fontSize: '10px', fontWeight: 600, color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.1em',
               background: 'var(--header-bg)',
             }}>
               <span className="celula-check">
@@ -263,7 +263,7 @@ export default function Caixa() {
               <span>Movimentos da sessão</span><span>Tipo</span><span>Hora</span><span style={{ textAlign: 'right' }}>Valor</span>
             </div>
             {movimentos.length === 0 ? (
-              <div style={{ padding: '48px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>
+              <div style={{ padding: '48px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>
                 Nenhum movimento ainda.
               </div>
             ) : movimentos.map((m, i) => (
@@ -283,12 +283,12 @@ export default function Caixa() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
                   {m.tipo === 'entrada'
                     ? <ArrowUpRight size={13} style={{ color: 'var(--c-fff)', flexShrink: 0 }} />
-                    : <ArrowDownRight size={13} style={{ color: 'var(--c-55)', flexShrink: 0 }} />}
+                    : <ArrowDownRight size={13} style={{ color: 'var(--t-55)', flexShrink: 0 }} />}
                   <span className="texto-cortado" style={{ fontSize: '13px', color: m.tipo === 'entrada' ? 'var(--c-fff)' : 'var(--c-a3)' }}>{m.descricao}</span>
                   {m.usuario_id && nomes[m.usuario_id] && <span className="subtexto" title="Quem lançou" style={{ marginTop: 0, flexShrink: 0 }}>· {nomes[m.usuario_id]}</span>}
                 </div>
-                <span style={{ fontSize: '12px', color: 'var(--c-55)' }}>{CATEGORIA_LABEL[m.categoria] ?? m.categoria}</span>
-                <span style={{ fontSize: '12px', color: 'var(--c-44)' }}>{formatTime(m.created_at)}</span>
+                <span style={{ fontSize: '12px', color: 'var(--t-55)' }}>{CATEGORIA_LABEL[m.categoria] ?? m.categoria}</span>
+                <span style={{ fontSize: '12px', color: 'var(--t-44)' }}>{formatTime(m.created_at)}</span>
                 <span className="valor-num" style={{ fontSize: '13px', fontWeight: 600, color: m.tipo === 'entrada' ? 'var(--c-fff)' : 'var(--c-77)', textAlign: 'right' }}>
                   {m.tipo === 'saida' ? '−' : '+'}{formatCurrency(m.valor)}
                 </span>
@@ -332,7 +332,7 @@ export default function Caixa() {
                 {modal === 'fechar' && (
                   <div style={{ padding: '14px 16px', background: 'rgba(var(--ink),0.04)', borderRadius: '8px', fontSize: '13px', color: 'var(--c-a3)' }}>
                     Dinheiro esperado na gaveta: <strong style={{ color: 'var(--c-fff)' }}>{formatCurrency(dinheiroGaveta)}</strong>
-                    <span style={{ display: 'block', fontSize: '11px', color: 'var(--c-66)', marginTop: '4px' }}>
+                    <span style={{ display: 'block', fontSize: '11px', color: 'var(--t-66)', marginTop: '4px' }}>
                       Conte só o dinheiro. {foraDaGaveta.filter(f => f.valor > 0).map(f => `${f.rotulo}: ${formatCurrency(f.valor)}`).join(' · ') || 'Nada entrou em Pix ou cartão.'}
                     </span>
                   </div>
@@ -356,7 +356,7 @@ export default function Caixa() {
                     <SeletorConta tipo="saida" valor={contaPlano} onChange={setContaPlano} vazio="Opcional: digite a conta (ex.: Energia)" />
                   </div>
                 )}
-                {error && <p style={{ fontSize: '12px', color: 'var(--c-66)' }}>{error}</p>}
+                {error && <p style={{ fontSize: '12px', color: 'var(--t-66)' }}>{error}</p>}
                 <div style={{ display: 'flex', gap: '10px', marginTop: '4px' }}>
                   <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setModal(null)}>Cancelar (Esc)</button>
                   <button

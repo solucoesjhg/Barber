@@ -101,9 +101,9 @@ ${f.observacao ? `<p style="margin-top:14px">Obs.: ${escapar(f.observacao)}</p>`
       ) : undefined}
     >
       {loading ? (
-        <p style={{ fontSize: '13px', color: 'var(--c-55)', padding: '32px 0', textAlign: 'center' }}>Carregando...</p>
+        <p style={{ fontSize: '13px', color: 'var(--t-55)', padding: '32px 0', textAlign: 'center' }}>Carregando...</p>
       ) : !f ? (
-        <p style={{ fontSize: '13px', color: 'var(--c-55)', padding: '32px 0', textAlign: 'center' }}>Fechamento não encontrado.</p>
+        <p style={{ fontSize: '13px', color: 'var(--t-55)', padding: '32px 0', textAlign: 'center' }}>Fechamento não encontrado.</p>
       ) : (
         <>
           <InfoGrade>

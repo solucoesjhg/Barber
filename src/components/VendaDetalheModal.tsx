@@ -205,9 +205,9 @@ export default function VendaDetalheModal({ comandaId, onClose, onDelete, destac
       ) : undefined}
     >
       {loading ? (
-        <p style={{ fontSize: '13px', color: 'var(--c-55)', padding: '32px 0', textAlign: 'center' }}>Carregando...</p>
+        <p style={{ fontSize: '13px', color: 'var(--t-55)', padding: '32px 0', textAlign: 'center' }}>Carregando...</p>
       ) : !comanda ? (
-        <p style={{ fontSize: '13px', color: 'var(--c-55)', padding: '32px 0', textAlign: 'center' }}>Venda não encontrada ou sem permissão para ver.</p>
+        <p style={{ fontSize: '13px', color: 'var(--t-55)', padding: '32px 0', textAlign: 'center' }}>Venda não encontrada ou sem permissão para ver.</p>
       ) : (
         <>
           <InfoGrade>
@@ -216,7 +216,7 @@ export default function VendaDetalheModal({ comandaId, onClose, onDelete, destac
             {comanda.agendamento_id && (
               <Info rotulo="Origem" largo>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <CalendarDays size={12} style={{ color: 'var(--c-66)' }} /> Gerada por um atendimento da Agenda
+                  <CalendarDays size={12} style={{ color: 'var(--t-66)' }} /> Gerada por um atendimento da Agenda
                 </span>
               </Info>
             )}
@@ -231,7 +231,7 @@ export default function VendaDetalheModal({ comandaId, onClose, onDelete, destac
             ) : undefined}
           >
             {itens.length === 0 ? (
-              <p style={{ fontSize: '12px', color: 'var(--c-55)' }}>Nenhum item encontrado.</p>
+              <p style={{ fontSize: '12px', color: 'var(--t-55)' }}>Nenhum item encontrado.</p>
             ) : (
               <div className="detalhe-lista">
                 {itens.map(item => {
@@ -247,7 +247,7 @@ export default function VendaDetalheModal({ comandaId, onClose, onDelete, destac
                         <img src={foto} alt="" style={{ width: '30px', height: '30px', borderRadius: '6px', objectFit: 'cover', flexShrink: 0, border: '1px solid var(--c-2a)' }} />
                       ) : (
                         <div style={{ width: '30px', height: '30px', borderRadius: '6px', background: 'var(--c-1f)', border: '1px solid var(--c-2a)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                          {item.tipo === 'servico' ? <Scissors size={13} style={{ color: 'var(--c-55)' }} /> : <Package size={13} style={{ color: 'var(--c-55)' }} />}
+                          {item.tipo === 'servico' ? <Scissors size={13} style={{ color: 'var(--t-55)' }} /> : <Package size={13} style={{ color: 'var(--t-55)' }} />}
                         </div>
                       )}
                       <div style={{ flex: 1, minWidth: 0 }}>

@@ -63,9 +63,9 @@ function FornecedorDetalhe({ fornecedor: f, podeEditar, verContas, onClose, onEd
       {verContas && (
         <SecaoDetalhe titulo={contas && abertas.length > 0 ? `Contas a pagar · ${formatCurrency(totalAberto)} em aberto` : 'Contas a pagar'}>
           {contas === null ? (
-            <p style={{ fontSize: '12px', color: 'var(--c-55)' }}>Carregando...</p>
+            <p style={{ fontSize: '12px', color: 'var(--t-55)' }}>Carregando...</p>
           ) : contas.length === 0 ? (
-            <p style={{ fontSize: '12px', color: 'var(--c-55)' }}>Nenhuma conta lançada para este fornecedor.</p>
+            <p style={{ fontSize: '12px', color: 'var(--t-55)' }}>Nenhuma conta lançada para este fornecedor.</p>
           ) : (
             <div className="detalhe-lista">
               {contas.slice(0, 6).map(c => {
@@ -74,7 +74,7 @@ function FornecedorDetalhe({ fornecedor: f, podeEditar, verContas, onClose, onEd
                 return (
                   <div key={c.id} className="detalhe-lista-item">
                     <span className="texto-cortado" style={{ flex: 1, color: 'var(--c-fff)' }}>{c.descricao}</span>
-                    <span style={{ color: vencida ? 'var(--c-fff)' : 'var(--c-66)', flexShrink: 0 }}>{formatDate(c.data_vencimento)}</span>
+                    <span style={{ color: vencida ? 'var(--c-fff)' : 'var(--t-66)', flexShrink: 0 }}>{formatDate(c.data_vencimento)}</span>
                     <span className={c.status === 'paga' ? 'badge badge-done' : vencida || c.status === 'cancelada' ? 'badge badge-canceled' : 'badge badge-pending'}>
                       {vencida ? 'Vencida' : c.status === 'paga' ? 'Paga' : c.status === 'parcial' ? 'Parcial' : c.status === 'cancelada' ? 'Cancelada' : 'Aberta'}
                     </span>
@@ -179,7 +179,7 @@ export default function Fornecedores() {
       <div className="page-header-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '28px' }}>
         <div>
           <h1 style={{ fontSize: '24px', color: 'var(--c-fff)' }}>Fornecedores</h1>
-          <p style={{ fontSize: '13px', color: 'var(--c-55)', marginTop: '3px' }}>
+          <p style={{ fontSize: '13px', color: 'var(--t-55)', marginTop: '3px' }}>
             {fornecedores.filter(f => f.ativo).length} ativos · {fornecedores.length} cadastrados
           </p>
         </div>
@@ -199,7 +199,7 @@ export default function Fornecedores() {
         borderRadius: '8px',
         marginBottom: '20px',
       }}>
-        <Search size={14} style={{ color: 'var(--c-44)', flexShrink: 0 }} />
+        <Search size={14} style={{ color: 'var(--t-44)', flexShrink: 0 }} />
         <input
           style={{ flex: 1, background: 'transparent', border: 'none', outline: 'none', fontSize: '13px', color: 'var(--c-fff)', fontFamily: 'inherit' }}
           placeholder="Buscar por nome..."
@@ -207,7 +207,7 @@ export default function Fornecedores() {
           onChange={e => setSearch(e.target.value)}
         />
         {search && (
-          <button onClick={() => setSearch('')} style={{ background: 'none', border: 'none', color: 'var(--c-55)', cursor: 'pointer', padding: '2px' }}>
+          <button onClick={() => setSearch('')} style={{ background: 'none', border: 'none', color: 'var(--t-55)', cursor: 'pointer', padding: '2px' }}>
             <X size={13} />
           </button>
         )}
@@ -224,7 +224,7 @@ export default function Fornecedores() {
           minWidth: '640px', gridTemplateColumns: COLUNAS, gap: '12px', alignItems: 'center',
           padding: '10px 20px',
           borderBottom: '1px solid var(--c-22)',
-          fontSize: '10px', fontWeight: 600, color: 'var(--c-44)',
+          fontSize: '10px', fontWeight: 600, color: 'var(--t-44)',
           textTransform: 'uppercase', letterSpacing: '0.1em',
           background: 'var(--header-bg)',
         }}>
@@ -236,11 +236,11 @@ export default function Fornecedores() {
         </div>
 
         {loading ? (
-          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>
+          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>
             Carregando...
           </div>
         ) : filtered.length === 0 ? (
-          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>
+          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>
             Nenhum fornecedor encontrado.
           </div>
         ) : filtered.map((f, i) => (
@@ -278,9 +278,9 @@ export default function Fornecedores() {
               </div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--c-a3)', minWidth: 0 }}>
-              {f.telefone ? <><Phone size={11} style={{ color: 'var(--c-44)', flexShrink: 0 }} /> <span className="texto-cortado">{exibirTelefone(f.telefone)}</span></> : <span style={{ color: 'var(--c-33)' }}>—</span>}
+              {f.telefone ? <><Phone size={11} style={{ color: 'var(--t-44)', flexShrink: 0 }} /> <span className="texto-cortado">{exibirTelefone(f.telefone)}</span></> : <span style={{ color: 'var(--c-33)' }}>—</span>}
             </div>
-            <div className="texto-cortado" style={{ fontSize: '12px', color: 'var(--c-55)' }}>
+            <div className="texto-cortado" style={{ fontSize: '12px', color: 'var(--t-55)' }}>
               {f.email ?? <span style={{ color: 'var(--c-33)' }}>—</span>}
             </div>
             <button
@@ -335,13 +335,13 @@ export default function Fornecedores() {
                       {f.ativo ? 'Ativo' : 'Inativo'}
                     </span>
                   </div>
-                  {f.nome_fantasia && <p className="entity-subtle" style={{ fontSize: '11px', color: 'var(--c-55)' }}>{f.nome_fantasia}</p>}
+                  {f.nome_fantasia && <p className="entity-subtle" style={{ fontSize: '11px', color: 'var(--t-55)' }}>{f.nome_fantasia}</p>}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px' }}>
-                    <Phone size={11} style={{ color: 'var(--c-44)' }} />
-                    <span style={{ fontSize: '12px', color: 'var(--c-66)' }}>{f.telefone ? exibirTelefone(f.telefone) : '—'}</span>
+                    <Phone size={11} style={{ color: 'var(--t-44)' }} />
+                    <span style={{ fontSize: '12px', color: 'var(--t-66)' }}>{f.telefone ? exibirTelefone(f.telefone) : '—'}</span>
                   </div>
                   {f.email && (
-                    <p className="entity-subtle" style={{ fontSize: '11px', color: 'var(--c-44)', marginTop: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <p className="entity-subtle" style={{ fontSize: '11px', color: 'var(--t-44)', marginTop: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {f.email}
                     </p>
                   )}
@@ -367,7 +367,7 @@ export default function Fornecedores() {
         </div>
       )}
       {!loading && filtered.length === 0 && (
-        <div className="card mobile-only-grid" style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>
+        <div className="card mobile-only-grid" style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>
           Nenhum fornecedor encontrado.
         </div>
       )}

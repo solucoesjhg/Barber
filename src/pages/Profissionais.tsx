@@ -60,9 +60,9 @@ function ProfissionalDetalhe({ profissional: p, podeEditar, onClose, onEditar, o
 
       <SecaoDetalhe titulo={servicos ? `Serviços que realiza (${servicos.length})` : 'Serviços que realiza'}>
         {servicos === null ? (
-          <p style={{ fontSize: '12px', color: 'var(--c-55)' }}>Carregando...</p>
+          <p style={{ fontSize: '12px', color: 'var(--t-55)' }}>Carregando...</p>
         ) : servicos.length === 0 ? (
-          <p style={{ fontSize: '12px', color: 'var(--c-55)' }}>Nenhum serviço vinculado. O vínculo é feito no cadastro do serviço.</p>
+          <p style={{ fontSize: '12px', color: 'var(--t-55)' }}>Nenhum serviço vinculado. O vínculo é feito no cadastro do serviço.</p>
         ) : (
           <div className="chip-lista">
             {servicos.map(s => (
@@ -154,7 +154,7 @@ export default function Profissionais() {
       <div className="page-header-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '28px' }}>
         <div>
           <h1 style={{ fontSize: '24px', color: 'var(--c-fff)' }}>Profissionais</h1>
-          <p style={{ fontSize: '13px', color: 'var(--c-55)', marginTop: '3px' }}>
+          <p style={{ fontSize: '13px', color: 'var(--t-55)', marginTop: '3px' }}>
             {profissionais.filter(p => p.ativo).length} ativos · {profissionais.length} cadastrados
           </p>
         </div>
@@ -166,9 +166,9 @@ export default function Profissionais() {
       </div>
 
       {loading ? (
-        <div style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>Carregando...</div>
+        <div style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>Carregando...</div>
       ) : profissionais.length === 0 ? (
-        <div className="card" style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>
+        <div className="card" style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>
           Nenhum profissional cadastrado.
         </div>
       ) : (
@@ -197,8 +197,8 @@ export default function Profissionais() {
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <h3 className="texto-cortado" title={p.nome} style={{ fontSize: '14px', fontWeight: 600, color: 'var(--c-fff)', fontFamily: 'DM Sans, sans-serif' }}>{p.nome}</h3>
-                <p className="texto-cortado" style={{ fontSize: '12px', color: 'var(--c-66)', marginTop: '1px', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                  <Scissors size={10} style={{ color: 'var(--c-44)', flexShrink: 0 }} /> <span className="texto-cortado">{p.especialidade}</span>
+                <p className="texto-cortado" style={{ fontSize: '12px', color: 'var(--t-66)', marginTop: '1px', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <Scissors size={10} style={{ color: 'var(--t-44)', flexShrink: 0 }} /> <span className="texto-cortado">{p.especialidade}</span>
                 </p>
               </div>
             </div>
@@ -207,7 +207,7 @@ export default function Profissionais() {
               <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '12px', color: 'var(--c-77)' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: 'var(--c-fff)', fontWeight: 600 }}>
                   <Percent size={11} style={{ color: 'var(--c-88)' }} /> {p.comissao_percentual}
-                  <span style={{ color: 'var(--c-66)', fontWeight: 400, marginLeft: '2px' }}>comissão</span>
+                  <span style={{ color: 'var(--t-66)', fontWeight: 400, marginLeft: '2px' }}>comissão</span>
                 </span>
               </div>
               <span className={`status-pill${p.ativo ? '' : ' inativo'}`} style={{ flexShrink: 0 }}>{p.ativo ? 'Ativo' : 'Inativo'}</span>
@@ -229,7 +229,7 @@ export default function Profissionais() {
               )}
             </div>
             {(p.valor_fixo || p.telefone || p.email || p.documento) && (
-              <p className="texto-cortado" style={{ fontSize: '11px', color: 'var(--c-55)', marginTop: '6px' }}>
+              <p className="texto-cortado" style={{ fontSize: '11px', color: 'var(--t-55)', marginTop: '6px' }}>
                 {[p.valor_fixo ? `fixo ${formatCurrency(p.valor_fixo)}` : null, p.telefone ? exibirTelefone(p.telefone) : null, p.email, p.documento ? exibirDocumento(p.documento) : null].filter(Boolean).join(' · ')}
               </p>
             )}
