@@ -116,3 +116,23 @@ permissões por tela (`20261019000001`).
   comissão de uma venda grava `status = 'cancelada'` (não precisa de
   mudança no banco para isso).
 - Pode rodar de novo sem problema (idempotente).
+
+## Funções internas fechadas para a API (20261206000001)
+
+`20261206000001_funcoes_internas_fechadas.sql` — tira do usuário logado o
+direito de chamar direto as funções internas da venda e do caixa
+(`gerar_comissoes_venda`, `aplicar_pagamentos_venda`, `inserir_itens_venda`,
+`lancar_taxa_venda`, `fechar_caixas_vencidos`, `saldo_dinheiro_caixa`,
+`taxa_maquininha` e as `validar_*`). Elas não conferem permissão nem loja,
+e estavam abertas: um profissional conseguia multiplicar a própria
+comissão chamando `gerar_comissoes_venda` várias vezes.
+
+- O app não muda: quem chama essas funções são `finalizar_venda`,
+  `editar_venda`, `salvar_comanda`, `fechar_caixa` etc., que rodam como
+  dono do banco. O pg_cron também continua funcionando.
+- Pode rodar de novo sem problema (idempotente).
+- Para conferir se alguém já usou a falha, rode no SQL Editor:
+  `SELECT empresa_id, item_comanda_id, count(*), sum(valor_comissao)
+   FROM comissoes WHERE status <> 'cancelada' AND item_comanda_id IS NOT NULL
+   GROUP BY 1, 2 HAVING count(*) > 1;`
+  (cada item de venda deve ter no máximo uma comissão ativa).
