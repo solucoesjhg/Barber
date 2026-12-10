@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import { sugestaoAberturaCaixa, rotuloFechamento } from '../lib/aberturaCaixa'
 import { carregarNomesUsuarios } from '../lib/usuarios'
+import { resumoCaixa } from '../lib/caixa'
 import { formatCurrency, formatDateTime, formatTime } from '../lib/utils'
 import { useModalKeyboard } from '../hooks/useModalKeyboard'
 import { confirmarSaldoSuficiente } from '../lib/contasFinanceiras'
@@ -94,22 +95,7 @@ export default function Caixa() {
   useEffect(() => { carregar() }, [carregar])
   useEffect(() => { carregarNomesUsuarios().then(setNomes) }, [])
 
-  const entradas = movimentos.filter(m => m.tipo === 'entrada').reduce((s, m) => s + m.valor, 0)
-  const saidas   = movimentos.filter(m => m.tipo === 'saida').reduce((s, m) => s + m.valor, 0)
-  const saldoAtual = (sessao?.valor_inicial ?? 0) + entradas - saidas
-  // O que entrou por forma de pagamento. Na gaveta só fica o dinheiro:
-  // vendas em dinheiro, entradas sem forma (suprimento, recebimentos) e
-  // todas as saídas (sangria, pagamentos).
-  const entradaPorForma = (forma: string) => movimentos
-    .filter(m => m.tipo === 'entrada' && m.forma_pagamento === forma).reduce((s, m) => s + Number(m.valor), 0)
-  const dinheiroGaveta = (sessao?.valor_inicial ?? 0)
-    + movimentos.filter(m => m.tipo === 'entrada' && (!m.forma_pagamento || m.forma_pagamento === 'dinheiro')).reduce((s, m) => s + Number(m.valor), 0)
-    - saidas
-  const foraDaGaveta = [
-    { rotulo: 'Pix', valor: entradaPorForma('pix') },
-    { rotulo: 'Cartão débito', valor: entradaPorForma('debito') },
-    { rotulo: 'Cartão crédito', valor: entradaPorForma('credito') },
-  ]
+  const { entradas, saidas, saldoAtual, dinheiroGaveta, foraDaGaveta } = resumoCaixa(sessao, movimentos)
 
   function abrirModal(tipo: ModalTipo) {
     setError(''); setDescricaoInput(''); setContaPlano(''); setModal(tipo)
