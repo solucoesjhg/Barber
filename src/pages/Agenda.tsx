@@ -21,6 +21,7 @@ import CampoBusca from '../components/ui/CampoBusca'
 import { exibirTelefone } from '../lib/mascaras'
 import LembretesModal from '../components/agenda/LembretesModal'
 import ComandasAbertasAtalho from '../components/vendas/ComandasAbertasAtalho'
+import CaixaAtalho from '../components/CaixaAtalho'
 import type { Agendamento, AgendamentoStatus, Cliente, Profissional, Servico } from '../types'
 
 /* ── Types ──────────────────────────────────────────────── */
@@ -888,7 +889,7 @@ function MensalView({
    MAIN COMPONENT
 ══════════════════════════════════════════════════════════ */
 export default function Agenda() {
-  const { podeEditar: podeEditarTela, verVendasOutros, verAgendamentosOutros, loading: carregandoPermissoes } = usePermissoes()
+  const { podeEditar: podeEditarTela, podeVer: podeVerTela, verVendasOutros, verAgendamentosOutros, loading: carregandoPermissoes } = usePermissoes()
   const { profissionalId: meuProfissional } = usePerfil()
   const { usarWhatsapp } = useLoja()
   const podeEditar = podeEditarTela('agenda')
@@ -1230,6 +1231,7 @@ export default function Agenda() {
             </button>
           )}
 
+          {podeVerTela('caixa') && <CaixaAtalho />}
           {podeVender && <ComandasAbertasAtalho />}
 
           {podeEditar && (
