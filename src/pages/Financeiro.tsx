@@ -40,7 +40,7 @@ function CustomTooltip({ active, payload, label }: { active?: boolean; payload?:
   if (!active || !payload?.length) return null
   return (
     <div style={{ background: 'var(--c-1e)', border: '1px solid var(--c-33)', borderRadius: '8px', padding: '12px 14px', fontSize: '13px' }}>
-      <p style={{ color: 'var(--c-66)', marginBottom: '6px', fontSize: '11px' }}>{label}</p>
+      <p style={{ color: 'var(--t-66)', marginBottom: '6px', fontSize: '11px' }}>{label}</p>
       {payload.map(p => (
         <p key={p.dataKey} style={{ color: p.dataKey === 'entrada' ? 'var(--c-fff)' : 'var(--c-a3)', marginBottom: '2px' }}>
           {p.dataKey === 'entrada' ? 'Entradas' : 'Saídas'}: {formatCurrency(p.value)}
@@ -230,7 +230,7 @@ export default function Financeiro() {
       <div className="page-header-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
         <div>
           <h1 style={{ fontSize: '24px', color: 'var(--c-fff)' }}>Financeiro</h1>
-          <p style={{ fontSize: '13px', color: 'var(--c-55)', marginTop: '3px' }}>{rotuloIntervalo(periodo)}</p>
+          <p style={{ fontSize: '13px', color: 'var(--t-55)', marginTop: '3px' }}>{rotuloIntervalo(periodo)}</p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <FiltroPeriodo valor={periodo} onChange={v => v && setPeriodo(v)} />
@@ -268,17 +268,17 @@ export default function Financeiro() {
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <Wallet size={13} style={{ color: 'var(--c-55)' }} />
+                  <Wallet size={13} style={{ color: 'var(--t-55)' }} />
                   <span style={{ fontSize: '12px', color: 'var(--c-a3)' }}>{c.nome}</span>
-                  {c.padrao && <span style={{ fontSize: '9px', padding: '1px 6px', borderRadius: '99px', border: '1px solid var(--c-2a)', color: 'var(--c-66)' }}>padrão</span>}
+                  {c.padrao && <span style={{ fontSize: '9px', padding: '1px 6px', borderRadius: '99px', border: '1px solid var(--c-2a)', color: 'var(--t-66)' }}>padrão</span>}
                 </div>
-                {podeEditar && <Pencil size={11} style={{ color: 'var(--c-44)' }} />}
+                {podeEditar && <Pencil size={11} style={{ color: 'var(--t-44)' }} />}
               </div>
               <p style={{ fontSize: '18px', fontWeight: 700, color: 'var(--c-fff)', fontFamily: 'DM Sans, sans-serif' }}>{formatCurrency(c.saldo)}</p>
             </button>
           ))}
           {contas.length === 0 && (
-            <p style={{ fontSize: '12px', color: 'var(--c-44)' }}>Nenhuma conta cadastrada ainda.</p>
+            <p style={{ fontSize: '12px', color: 'var(--t-44)' }}>Nenhuma conta cadastrada ainda.</p>
           )}
         </div>
       </div>
@@ -299,18 +299,18 @@ export default function Financeiro() {
         </span>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
           <div>
-            <p style={{ fontSize: '10px', color: 'var(--c-44)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px' }}>Realizado no período</p>
+            <p style={{ fontSize: '10px', color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px' }}>Realizado no período</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '13px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--c-66)' }}>Saldo inicial</span>
+                <span style={{ color: 'var(--t-66)' }}>Saldo inicial</span>
                 <span style={{ color: 'var(--c-a3)' }}>{formatCurrency(saldoInicialPeriodo)}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--c-66)' }}>+ Entradas realizadas</span>
+                <span style={{ color: 'var(--t-66)' }}>+ Entradas realizadas</span>
                 <span style={{ color: 'var(--c-a3)' }}>{formatCurrency(entradas)}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--c-66)' }}>− Saídas realizadas</span>
+                <span style={{ color: 'var(--t-66)' }}>− Saídas realizadas</span>
                 <span style={{ color: 'var(--c-a3)' }}>{formatCurrency(saidas)}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '6px', borderTop: '1px solid var(--c-26)' }}>
@@ -320,18 +320,18 @@ export default function Financeiro() {
             </div>
           </div>
           <div>
-            <p style={{ fontSize: '10px', color: 'var(--c-44)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px' }}>Projetado</p>
+            <p style={{ fontSize: '10px', color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px' }}>Projetado</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '13px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--c-66)' }}>Saldo atual (todas as contas)</span>
+                <span style={{ color: 'var(--t-66)' }}>Saldo atual (todas as contas)</span>
                 <span style={{ color: 'var(--c-a3)' }}>{formatCurrency(saldoAtualConsolidado)}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--c-66)' }}>+ A receber (em aberto)</span>
+                <span style={{ color: 'var(--t-66)' }}>+ A receber (em aberto)</span>
                 <span style={{ color: 'var(--c-a3)' }}>{formatCurrency(aReceber.aberto)}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--c-66)' }}>− A pagar (em aberto)</span>
+                <span style={{ color: 'var(--t-66)' }}>− A pagar (em aberto)</span>
                 <span style={{ color: 'var(--c-a3)' }}>{formatCurrency(aPagar.aberto)}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '6px', borderTop: '1px solid var(--c-26)' }}>
@@ -360,7 +360,7 @@ export default function Financeiro() {
           }}
         >
           <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--c-fff)' }}>Últimos 7 dias</span>
-          {graficoAberto ? <ChevronUp size={15} style={{ color: 'var(--c-55)' }} /> : <ChevronDown size={15} style={{ color: 'var(--c-55)' }} />}
+          {graficoAberto ? <ChevronUp size={15} style={{ color: 'var(--t-55)' }} /> : <ChevronDown size={15} style={{ color: 'var(--t-55)' }} />}
         </button>
         {graficoAberto && (
           <>
@@ -377,18 +377,18 @@ export default function Financeiro() {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--c-1f)" vertical={false} />
-                <XAxis dataKey="dia" tick={{ fontSize: 11, fill: 'var(--c-44)' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: 'var(--c-44)' }} axisLine={false} tickLine={false} tickFormatter={v => `R$${v}`} />
+                <XAxis dataKey="dia" tick={{ fontSize: 11, fill: 'var(--t-44)' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: 'var(--t-44)' }} axisLine={false} tickLine={false} tickFormatter={v => `R$${v}`} />
                 <Tooltip content={<CustomTooltip />} />
                 <Area type="monotone" dataKey="entrada" stroke="var(--c-fff)" strokeWidth={1.5} fill="url(#gEntrada)" dot={false} />
                 <Area type="monotone" dataKey="saida"   stroke="var(--c-44)" strokeWidth={1.5} fill="url(#gSaida)"   dot={false} />
               </AreaChart>
             </ResponsiveContainer>
             <div style={{ display: 'flex', gap: '20px', marginTop: '12px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--c-66)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--t-66)' }}>
                 <div style={{ width: '16px', height: '2px', background: 'var(--c-fff)', borderRadius: '1px' }} /> Entradas
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--c-66)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--t-66)' }}>
                 <div style={{ width: '16px', height: '2px', background: 'var(--c-44)', borderRadius: '1px' }} /> Saídas
               </div>
             </div>
@@ -409,7 +409,7 @@ export default function Financeiro() {
           minWidth: '600px', gridTemplateColumns: '22px minmax(200px, 1fr) 150px 96px 120px', gap: '12px', alignItems: 'center',
           padding: '10px 20px',
           borderBottom: '1px solid var(--c-1a)',
-          fontSize: '10px', fontWeight: 600, color: 'var(--c-44)',
+          fontSize: '10px', fontWeight: 600, color: 'var(--t-44)',
           textTransform: 'uppercase', letterSpacing: '0.1em',
           background: 'var(--header-bg)',
         }}>
@@ -422,7 +422,7 @@ export default function Financeiro() {
           <span style={{ textAlign: 'right' }}>Valor</span>
         </div>
         {movimentos.length === 0 ? (
-          <div style={{ padding: '48px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>
+          <div style={{ padding: '48px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>
             Nenhum lançamento no período.
           </div>
         ) : movimentos.map((m, i) => (
@@ -444,15 +444,15 @@ export default function Financeiro() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
               {m.tipo === 'entrada'
                 ? <ArrowUpRight size={13} style={{ color: 'var(--c-fff)', flexShrink: 0 }} />
-                : <ArrowDownRight size={13} style={{ color: 'var(--c-55)', flexShrink: 0 }} />
+                : <ArrowDownRight size={13} style={{ color: 'var(--t-55)', flexShrink: 0 }} />
               }
               <span className="texto-cortado" style={{ fontSize: '13px', color: m.tipo === 'entrada' ? 'var(--c-fff)' : 'var(--c-a3)', fontWeight: m.tipo === 'entrada' ? 500 : 400 }}>
                 {m.descricao}
               </span>
               {m.usuario_id && nomes[m.usuario_id] && <span className="subtexto" title="Quem lançou" style={{ marginTop: 0, flexShrink: 0 }}>· {nomes[m.usuario_id]}</span>}
             </div>
-            <span className="texto-cortado" style={{ fontSize: '12px', color: 'var(--c-55)' }}>{m.conta?.nome ?? CATEGORIA_LABEL[m.categoria] ?? m.categoria}</span>
-            <span style={{ fontSize: '12px', color: 'var(--c-44)' }}>{formatDate(m.data)}</span>
+            <span className="texto-cortado" style={{ fontSize: '12px', color: 'var(--t-55)' }}>{m.conta?.nome ?? CATEGORIA_LABEL[m.categoria] ?? m.categoria}</span>
+            <span style={{ fontSize: '12px', color: 'var(--t-44)' }}>{formatDate(m.data)}</span>
             <span className="valor-num" style={{ fontSize: '13px', fontWeight: 600, color: m.tipo === 'entrada' ? 'var(--c-fff)' : 'var(--c-77)', textAlign: 'right' }}>
               {m.tipo === 'saida' ? '−' : '+'}{formatCurrency(m.valor)}
             </span>

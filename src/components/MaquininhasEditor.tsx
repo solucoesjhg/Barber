@@ -133,7 +133,7 @@ export default function MaquininhasEditor({ podeEditar }: { podeEditar: boolean 
     setTimeout(() => setSaved(false), 2500)
   }
 
-  if (loading) return <div className="card" style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>Carregando...</div>
+  if (loading) return <div className="card" style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>Carregando...</div>
 
   return (
     <div style={{ maxWidth: '680px' }}>
@@ -145,12 +145,12 @@ export default function MaquininhasEditor({ podeEditar }: { podeEditar: boolean 
             <Plus size={13} /> Nova maquininha
           </button>
         </div>
-        <p style={{ fontSize: '12px', color: 'var(--c-66)', lineHeight: 1.5, marginBottom: '16px' }}>
+        <p style={{ fontSize: '12px', color: 'var(--t-66)', lineHeight: 1.5, marginBottom: '16px' }}>
           Cadastre cada maquininha com as taxas dela. Na venda no cartão escolhe-se a maquininha e a taxa vem dela; a taxa entra no Financeiro e na DRE. Deixe em branco o que não tem taxa.
         </p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {maquininhas.length === 0 && (
-            <p style={{ fontSize: '12px', color: 'var(--c-55)', padding: '12px', border: '1px dashed var(--c-2a)', borderRadius: '8px', textAlign: 'center' }}>
+            <p style={{ fontSize: '12px', color: 'var(--t-55)', padding: '12px', border: '1px dashed var(--c-2a)', borderRadius: '8px', textAlign: 'center' }}>
               Nenhuma maquininha cadastrada: as vendas no cartão ficam sem taxa.
             </p>
           )}
@@ -174,7 +174,7 @@ export default function MaquininhasEditor({ podeEditar }: { podeEditar: boolean 
                 </button>
               </div>
               {!m.aberta && (
-                <p style={{ fontSize: '11px', color: 'var(--c-66)', marginTop: '8px' }}>
+                <p style={{ fontSize: '11px', color: 'var(--t-66)', marginTop: '8px' }}>
                   {[
                     m.taxas.pix && `Pix ${m.taxas.pix}%`,
                     m.taxas.debito && `Débito ${m.taxas.debito}%`,
@@ -233,7 +233,7 @@ export default function MaquininhasEditor({ podeEditar }: { podeEditar: boolean 
             <input type="checkbox" checked={opcoes.descontaComissao} onChange={e => setOpcoes(o => ({ ...o, descontaComissao: e.target.checked }))} />
             Descontar a taxa da comissão do profissional
           </label>
-          <p style={{ fontSize: '12px', color: 'var(--c-66)', lineHeight: 1.5, marginTop: '-6px' }}>
+          <p style={{ fontSize: '12px', color: 'var(--t-66)', lineHeight: 1.5, marginTop: '-6px' }}>
             Ex.: corte de R$ 40,00 no crédito 3x com taxa de 5%: a comissão de 50% é calculada sobre R$ 38,00 (R$ 19,00). Desmarcado, é sobre R$ 40,00 (R$ 20,00). Com a taxa repassada ao cliente, nada é descontado. Vale para as vendas novas.
           </p>
         </div>

@@ -126,7 +126,7 @@ export default function Empresas() {
       <div className="page-header-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
         <div>
           <h1 style={{ fontSize: '24px', color: 'var(--c-fff)' }}>Empresas</h1>
-          <p style={{ fontSize: '13px', color: 'var(--c-55)', marginTop: '3px' }}>
+          <p style={{ fontSize: '13px', color: 'var(--t-55)', marginTop: '3px' }}>
             Painel de controle das lojas cadastradas na plataforma
           </p>
         </div>
@@ -154,7 +154,7 @@ export default function Empresas() {
           <Search size={13} />
           <input placeholder="Buscar nome, código, CNPJ, cidade..." value={busca} onChange={e => setBusca(e.target.value)} />
           {busca && (
-            <button onClick={() => setBusca('')} aria-label="Limpar busca" style={{ background: 'none', border: 'none', color: 'var(--c-55)', cursor: 'pointer', display: 'flex' }}>
+            <button onClick={() => setBusca('')} aria-label="Limpar busca" style={{ background: 'none', border: 'none', color: 'var(--t-55)', cursor: 'pointer', display: 'flex' }}>
               <X size={12} />
             </button>
           )}
@@ -167,16 +167,16 @@ export default function Empresas() {
         <div className="list-header" style={{
           display: 'grid', minWidth: '960px', gridTemplateColumns: COLUNAS, gap: '12px',
           padding: '10px 20px', borderBottom: '1px solid var(--c-22)',
-          fontSize: '10px', fontWeight: 600, color: 'var(--c-44)', textTransform: 'uppercase', letterSpacing: '0.1em',
+          fontSize: '10px', fontWeight: 600, color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.1em',
           background: 'var(--header-bg)',
         }}>
           <span>Loja</span><span>Código</span><span>Equipe</span><span>Vendas no mês</span><span>Último acesso</span><span>Mensalidade</span><span>Status</span><span />
         </div>
 
         {loading ? (
-          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>Carregando...</div>
+          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>Carregando...</div>
         ) : visiveis.length === 0 ? (
-          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>
+          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>
             {empresas.length === 0 ? 'Nenhuma loja cadastrada ainda.' : 'Nenhuma loja neste filtro.'}
           </div>
         ) : visiveis.map((e, i) => (

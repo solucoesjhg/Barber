@@ -221,7 +221,7 @@ export default function ContasPagina({ tipo }: { tipo: TipoConta }) {
       <div className="page-header-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
         <div>
           <h1 style={{ fontSize: '24px', color: 'var(--c-fff)' }}>{cfg.titulo}</h1>
-          <p style={{ fontSize: '13px', color: 'var(--c-55)', marginTop: '3px' }}>
+          <p style={{ fontSize: '13px', color: 'var(--t-55)', marginTop: '3px' }}>
             {formatCurrency(totalAberto)} em aberto · {formatCurrency(totalVencido)} vencido
           </p>
         </div>
@@ -244,7 +244,7 @@ export default function ContasPagina({ tipo }: { tipo: TipoConta }) {
           <Search size={13} />
           <input placeholder={`Buscar descrição ou ${cfg.pessoaRotulo.toLowerCase()}...`} value={busca} onChange={e => setBusca(e.target.value)} />
           {busca && (
-            <button onClick={() => setBusca('')} aria-label="Limpar busca" style={{ background: 'none', border: 'none', color: 'var(--c-55)', cursor: 'pointer', display: 'flex' }}>
+            <button onClick={() => setBusca('')} aria-label="Limpar busca" style={{ background: 'none', border: 'none', color: 'var(--t-55)', cursor: 'pointer', display: 'flex' }}>
               <X size={12} />
             </button>
           )}
@@ -256,7 +256,7 @@ export default function ContasPagina({ tipo }: { tipo: TipoConta }) {
         <div className="list-header" style={{
           display: 'grid', minWidth: '780px', gridTemplateColumns: colunas, gap: '12px', alignItems: 'center',
           padding: '10px 20px', borderBottom: '1px solid var(--c-22)',
-          fontSize: '10px', fontWeight: 600, color: 'var(--c-44)', textTransform: 'uppercase', letterSpacing: '0.1em',
+          fontSize: '10px', fontWeight: 600, color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.1em',
           background: 'var(--header-bg)',
         }}>
           <span className="celula-check">
@@ -267,9 +267,9 @@ export default function ContasPagina({ tipo }: { tipo: TipoConta }) {
         </div>
 
         {loading ? (
-          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>Carregando...</div>
+          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>Carregando...</div>
         ) : filtradas.length === 0 ? (
-          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>Nenhuma conta encontrada.</div>
+          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>Nenhuma conta encontrada.</div>
         ) : filtradas.map((c, i) => {
           const vencida = isVencida(c)
           const st = statusDe(c)
@@ -297,7 +297,7 @@ export default function ContasPagina({ tipo }: { tipo: TipoConta }) {
                 )}
               </div>
               <span className="texto-cortado" style={{ fontSize: '12px', color: 'var(--c-a3)' }}>{nomePessoa(c) ?? '—'}</span>
-              <span style={{ fontSize: '12px', color: vencida ? 'var(--c-fff)' : 'var(--c-66)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ fontSize: '12px', color: vencida ? 'var(--c-fff)' : 'var(--t-66)', display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <b className="mobile-only-label">Vence: </b>{vencida && <AlertTriangle size={11} />} {formatDate(c.data_vencimento)}
               </span>
               <span className="valor-num" style={{ fontSize: '13px', fontWeight: 600, color: 'var(--c-fff)', textAlign: 'right' }}><b className="mobile-only-label">Saldo: </b>{formatCurrency(saldoDe(c))}</span>
@@ -481,7 +481,7 @@ export default function ContasPagina({ tipo }: { tipo: TipoConta }) {
                     {contasFin.map(c => <option key={c.conta_id} value={c.conta_id}>{c.nome} · saldo {formatCurrency(c.saldo)}</option>)}
                   </select>
                 </div>
-                {error && <p style={{ fontSize: '12px', color: 'var(--c-66)' }}>{error}</p>}
+                {error && <p style={{ fontSize: '12px', color: 'var(--t-66)' }}>{error}</p>}
                 <div style={{ display: 'flex', gap: '10px', marginTop: '4px' }}>
                   <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setContaBaixa(null)}>Cancelar (Esc)</button>
                   <button className="btn btn-primary" style={{ flex: 1 }} onClick={confirmarBaixa} disabled={saving}>

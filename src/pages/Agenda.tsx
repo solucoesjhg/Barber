@@ -112,7 +112,7 @@ function ViewBtn({
         borderRadius: '7px',
         border: active ? '1px solid var(--c-fff)' : '1px solid transparent',
         background: active ? 'rgba(var(--ink),0.07)' : 'transparent',
-        color: active ? 'var(--c-fff)' : 'var(--c-55)',
+        color: active ? 'var(--c-fff)' : 'var(--t-55)',
         fontSize: '12px',
         fontWeight: active ? 600 : 400,
         cursor: 'pointer',
@@ -120,7 +120,7 @@ function ViewBtn({
         fontFamily: 'inherit',
       }}
       onMouseEnter={e => { if (!active) (e.currentTarget as HTMLButtonElement).style.color = 'var(--c-a3)' }}
-      onMouseLeave={e => { if (!active) (e.currentTarget as HTMLButtonElement).style.color = 'var(--c-55)' }}
+      onMouseLeave={e => { if (!active) (e.currentTarget as HTMLButtonElement).style.color = 'var(--t-55)' }}
     >
       <Icon size={13} />
       {label}
@@ -184,7 +184,7 @@ function ListaView({
                 flex: 1, padding: '10px 8px', borderRadius: '8px', fontFamily: 'inherit',
                 border: isSel ? '1px solid var(--c-fff)' : '1px solid var(--c-2a)',
                 background: isSel ? 'var(--c-fff)' : 'transparent',
-                color: isSel ? 'var(--c-0d)' : isToday ? 'var(--c-a3)' : 'var(--c-55)',
+                color: isSel ? 'var(--c-0d)' : isToday ? 'var(--c-a3)' : 'var(--t-55)',
                 cursor: 'pointer', textAlign: 'center', transition: 'all 0.15s ease',
               }}>
                 <div style={{ fontSize: '10px', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
@@ -209,7 +209,7 @@ function ListaView({
       {/* List */}
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
         <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--c-22)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Clock size={14} style={{ color: 'var(--c-55)' }} />
+          <Clock size={14} style={{ color: 'var(--t-55)' }} />
           <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--c-fff)' }}>
             {filtrado.length} {filtrado.length === 1 ? 'agendamento' : 'agendamentos'}
           </span>
@@ -217,7 +217,7 @@ function ListaView({
 
         {filtrado.length === 0 ? (
           <div style={{ padding: '56px', textAlign: 'center' }}>
-            <p style={{ fontSize: '14px', color: 'var(--c-55)' }}>Nenhum agendamento neste dia.</p>
+            <p style={{ fontSize: '14px', color: 'var(--t-55)' }}>Nenhum agendamento neste dia.</p>
             {podeEditar && (
               <button
                 className="btn btn-secondary btn-sm"
@@ -261,7 +261,7 @@ function ListaView({
             >
               <div style={{ width: '64px', flexShrink: 0, paddingTop: '2px' }}>
                 <p style={{ fontSize: '14px', fontWeight: 700, color: 'var(--c-fff)', fontVariantNumeric: 'tabular-nums' }}>{hora}</p>
-                {fim && <p style={{ fontSize: '11px', color: 'var(--c-44)', marginTop: '2px' }}>até {fim}</p>}
+                {fim && <p style={{ fontSize: '11px', color: 'var(--t-44)', marginTop: '2px' }}>até {fim}</p>}
               </div>
               <div title={ag.profissional?.nome} style={{ width: '3px', background: corDoProfissional(ag.profissional_id), borderRadius: '2px', alignSelf: 'stretch', flexShrink: 0 }} />
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -271,12 +271,12 @@ function ListaView({
                   {temVenda && <span className="badge badge-done" title="Venda fechada para este atendimento">Venda</span>}
                   {comandaAberta && <span className="badge badge-comanda-aberta" title="Comanda aberta: ainda falta fechar com o pagamento">Comanda aberta</span>}
                 </div>
-                <p className="texto-cortado" style={{ fontSize: '12px', color: 'var(--c-55)' }}>
+                <p className="texto-cortado" style={{ fontSize: '12px', color: 'var(--t-55)' }}>
                   {ag.servico?.nome}{ag.valor != null ? ` · ${formatCurrency(ag.valor)}` : ag.servico?.preco_na_venda ? ' · valor na venda' : ag.servico?.preco ? ` · ${formatCurrency(ag.servico.preco)}` : ''}
                   {ag.profissional ? ` · ${ag.profissional.nome}` : ''}
                 </p>
                 {ag.observacoes && (
-                  <p className="texto-cortado" style={{ fontSize: '12px', color: 'var(--c-44)', marginTop: '3px', fontStyle: 'italic' }}>"{ag.observacoes}"</p>
+                  <p className="texto-cortado" style={{ fontSize: '12px', color: 'var(--t-44)', marginTop: '3px', fontStyle: 'italic' }}>"{ag.observacoes}"</p>
                 )}
               </div>
               {(podeEditar || gerarVenda || (comandaAberta && podeVender)) && <div style={{ display: 'flex', gap: '6px', flexShrink: 0, alignItems: 'center' }}>
@@ -552,11 +552,11 @@ function GradeHorarios({ colunas, agendamentosDa, onAbrir, onRemarcar, onNovo, l
                           lineHeight: 1.2,
                         }}>
                           {ag.cliente?.nome ?? 'Cliente'}
-                          {h < 40 && mostrarProf && <span style={{ fontWeight: 400, color: 'var(--c-66)' }}> · {ag.profissional!.nome.split(' ')[0]}</span>}
+                          {h < 40 && mostrarProf && <span style={{ fontWeight: 400, color: 'var(--t-66)' }}> · {ag.profissional!.nome.split(' ')[0]}</span>}
                         </p>
                         {h >= 40 && (
                           <p style={{
-                            fontSize: '10px', color: 'var(--c-66)',
+                            fontSize: '10px', color: 'var(--t-66)',
                             whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                             marginTop: '2px',
                           }}>
@@ -628,7 +628,7 @@ function SemanalView({
         <>
           <p style={{
             fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.08em',
-            color: isToday ? 'var(--c-fff)' : 'var(--c-55)', marginBottom: '4px',
+            color: isToday ? 'var(--c-fff)' : 'var(--t-55)', marginBottom: '4px',
           }}>
             {WEEK_DAYS_SHORT[i]}
           </p>
@@ -640,7 +640,7 @@ function SemanalView({
           </p>
           {count > 0 && (
             <div style={{
-              marginTop: '4px', fontSize: '10px', color: 'var(--c-44)',
+              marginTop: '4px', fontSize: '10px', color: 'var(--t-44)',
               background: 'rgba(var(--ink),0.05)', borderRadius: '99px',
               padding: '1px 5px', display: 'inline-block',
             }}>
@@ -700,7 +700,7 @@ function ProfissionaisView({
           <span className="filtro-prof-avatar" style={{ borderColor: cor, color: cor, flexShrink: 0 }}>{initials(p.nome)}</span>
           <span style={{ minWidth: 0, textAlign: 'left' }}>
             <span className="texto-cortado" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--c-fff)' }}>{p.nome}</span>
-            <span style={{ fontSize: '10px', color: 'var(--c-55)' }}>{qtd === 0 ? 'livre' : `${qtd} ${qtd === 1 ? 'atendimento' : 'atendimentos'}`}</span>
+            <span style={{ fontSize: '10px', color: 'var(--t-55)' }}>{qtd === 0 ? 'livre' : `${qtd} ${qtd === 1 ? 'atendimento' : 'atendimentos'}`}</span>
           </span>
         </div>
       ),
@@ -716,7 +716,7 @@ function ProfissionaisView({
         <button className="btn btn-icon" onClick={() => setDia(somarDias(dia, 1))} aria-label="Próximo dia"><ChevronRight size={14} /></button>
       </div>
       {colunas.length === 0 ? (
-        <div className="card" style={{ padding: '48px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>Nenhum profissional ativo.</div>
+        <div className="card" style={{ padding: '48px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>Nenhum profissional ativo.</div>
       ) : (
         <GradeHorarios
           colunas={colunas}
@@ -786,7 +786,7 @@ function MensalView({
               padding: '10px 0',
               textAlign: 'center',
               fontSize: '10px', fontWeight: 600,
-              color: 'var(--c-44)', textTransform: 'uppercase', letterSpacing: '0.08em',
+              color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.08em',
             }}>
               {d}
             </div>
@@ -862,13 +862,13 @@ function MensalView({
                           cursor: 'pointer',
                         }}
                       >
-                        <span style={{ color: 'var(--c-55)', marginRight: '4px' }}>{hora}</span>
+                        <span style={{ color: 'var(--t-55)', marginRight: '4px' }}>{hora}</span>
                         {ag.cliente?.nome ?? ag.servico?.nome}
                       </div>
                     )
                   })}
                   {extra > 0 && (
-                    <div style={{ fontSize: '10px', color: 'var(--c-44)', paddingLeft: '2px' }}>
+                    <div style={{ fontSize: '10px', color: 'var(--t-44)', paddingLeft: '2px' }}>
                       +{extra} mais
                     </div>
                   )}
@@ -1188,7 +1188,7 @@ export default function Agenda() {
       <div className="page-header-row" style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '24px' }}>
         <div>
           <h1 style={{ fontSize: '24px', color: 'var(--c-fff)' }}>Agenda</h1>
-          <p style={{ fontSize: '13px', color: 'var(--c-55)', marginTop: '3px' }}>
+          <p style={{ fontSize: '13px', color: 'var(--t-55)', marginTop: '3px' }}>
             {viewMode === 'lista'
               ? selectedDate.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
               : viewMode === 'mensal'

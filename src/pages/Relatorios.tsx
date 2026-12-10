@@ -75,13 +75,13 @@ function Tabela({ colunas, linhas, vazio, total, texto = 1, aoClicar, dica }: {
       <div className="list-header" style={{
         display: 'grid', minWidth: larguraMin, gridTemplateColumns: grade, gap: '12px',
         padding: '10px 20px', borderBottom: '1px solid var(--c-22)',
-        fontSize: '10px', fontWeight: 600, color: 'var(--c-44)', textTransform: 'uppercase', letterSpacing: '0.1em',
+        fontSize: '10px', fontWeight: 600, color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.1em',
         background: 'var(--header-bg)',
       }}>
         {colunas.map((c, j) => <span key={c + j} style={{ textAlign: j >= texto ? 'right' : 'left' }}>{c}</span>)}
       </div>
       {linhas.length === 0 ? (
-        <div style={{ padding: '36px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>{vazio}</div>
+        <div style={{ padding: '36px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>{vazio}</div>
       ) : (
         <>
           {linhas.map((l, i) => (
@@ -376,7 +376,7 @@ export default function Relatorios() {
   if (abas.length === 0) {
     return (
       <div className="page" style={{ textAlign: 'center', paddingTop: '80px' }}>
-        <Lock size={22} style={{ color: 'var(--c-55)', marginBottom: '14px' }} />
+        <Lock size={22} style={{ color: 'var(--t-55)', marginBottom: '14px' }} />
         <h2 style={{ fontSize: '18px', color: 'var(--c-fff)', marginBottom: '10px' }}>Nenhum relatório liberado</h2>
         <p style={{ fontSize: '13px', color: 'var(--c-a3)' }}>Peça ao gerente ou administrador para liberar os relatórios em Usuários → Permissões.</p>
       </div>
@@ -388,7 +388,7 @@ export default function Relatorios() {
       <div className="page-header-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
         <div>
           <h1 style={{ fontSize: '24px', color: 'var(--c-fff)' }}>Relatórios</h1>
-          <p style={{ fontSize: '13px', color: 'var(--c-55)', marginTop: '3px' }}>
+          <p style={{ fontSize: '13px', color: 'var(--t-55)', marginTop: '3px' }}>
             {tituloAba} · {rotuloIntervalo(periodo)}{soMeu ? ' · só os seus números' : restrito ? ' · só as vendas registradas por você' : ''}
           </p>
         </div>
@@ -455,7 +455,7 @@ export default function Relatorios() {
       </div>
 
       {loading ? (
-        <div className="card" style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>Carregando...</div>
+        <div className="card" style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>Carregando...</div>
       ) : (
         <AnimatePresence mode="wait">
           <motion.div id="area-impressao" key={aba} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>

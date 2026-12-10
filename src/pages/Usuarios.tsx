@@ -91,9 +91,9 @@ export default function Usuarios() {
       {error && <p className="aviso-erro" style={{ marginBottom: '16px' }}>{error}</p>}
 
       {loading ? (
-        <div className="card" style={{ padding: '56px', textAlign: 'center', color: 'var(--c-66)', fontSize: '13px' }}>Carregando...</div>
+        <div className="card" style={{ padding: '56px', textAlign: 'center', color: 'var(--t-66)', fontSize: '13px' }}>Carregando...</div>
       ) : visiveis.length === 0 ? (
-        <div className="card" style={{ padding: '56px', textAlign: 'center', color: 'var(--c-66)', fontSize: '13px' }}>
+        <div className="card" style={{ padding: '56px', textAlign: 'center', color: 'var(--t-66)', fontSize: '13px' }}>
           {termo ? 'Nenhum usuário encontrado.' : 'Nenhum usuário cadastrado ainda. Use "Novo Usuário" para cadastrar a equipe.'}
         </div>
       ) : (

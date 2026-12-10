@@ -177,7 +177,7 @@ export function JanelaBusca({ titulo, opcoes, valor, onEscolher, onClose, rodape
           <button type="button" className="btn btn-icon" aria-label="Fechar" onClick={onClose} style={{ width: '30px', height: '30px' }}><X size={13} /></button>
         </div>
         <div style={{ position: 'relative' }}>
-          <Search size={13} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-55)' }} />
+          <Search size={13} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--t-55)' }} />
           <input className="input" autoFocus placeholder="Buscar..." value={busca} onChange={e => setBusca(e.target.value)} style={{ paddingLeft: '30px' }}
             onKeyDown={e => { if (e.key === 'Enter' && filtradas[0]) { e.preventDefault(); onEscolher(filtradas[0].id) } }} />
         </div>

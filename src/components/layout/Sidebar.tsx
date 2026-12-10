@@ -84,7 +84,7 @@ function NavItem({ to, icon: Icon, label }: { to: string; icon: typeof LayoutDas
             gap: '10px',
             padding: '10px 12px',
             borderRadius: '8px',
-            color: isActive ? 'var(--c-fff)' : 'var(--c-66)',
+            color: isActive ? 'var(--c-fff)' : 'var(--t-66)',
             background: isActive ? 'rgba(var(--ink),0.07)' : 'transparent',
             fontSize: '13px',
             fontWeight: isActive ? 500 : 400,
@@ -99,7 +99,7 @@ function NavItem({ to, icon: Icon, label }: { to: string; icon: typeof LayoutDas
           }}
           onMouseLeave={e => {
             if (!isActive) {
-              (e.currentTarget as HTMLDivElement).style.color = 'var(--c-66)'
+              (e.currentTarget as HTMLDivElement).style.color = 'var(--t-66)'
               ;(e.currentTarget as HTMLDivElement).style.background = 'transparent'
             }
           }}
@@ -475,7 +475,7 @@ export default function Sidebar({ hidden }: { hidden: boolean }) {
             <p style={{ fontSize: '12px', fontWeight: 500, color: 'var(--c-fff)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {name}
             </p>
-            <p style={{ fontSize: '10px', color: 'var(--c-44)' }}>{papel ? PAPEL_LABEL[papel] : '—'}</p>
+            <p style={{ fontSize: '10px', color: 'var(--t-44)' }}>{papel ? PAPEL_LABEL[papel] : '—'}</p>
           </div>
           <button
             onClick={alternarTema}
@@ -485,7 +485,7 @@ export default function Sidebar({ hidden }: { hidden: boolean }) {
               width: '26px', height: '26px',
               border: 'none',
               background: 'transparent',
-              color: 'var(--c-44)',
+              color: 'var(--t-44)',
               cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               borderRadius: '6px',
@@ -498,7 +498,7 @@ export default function Sidebar({ hidden }: { hidden: boolean }) {
             }}
             onMouseLeave={e => {
               (e.currentTarget).style.background = 'transparent'
-              ;(e.currentTarget).style.color = 'var(--c-44)'
+              ;(e.currentTarget).style.color = 'var(--t-44)'
             }}
           >
             {tema === 'light' ? <Moon size={13} /> : <Sun size={13} />}
@@ -510,7 +510,7 @@ export default function Sidebar({ hidden }: { hidden: boolean }) {
               width: '26px', height: '26px',
               border: 'none',
               background: 'transparent',
-              color: 'var(--c-44)',
+              color: 'var(--t-44)',
               cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               borderRadius: '6px',
@@ -523,7 +523,7 @@ export default function Sidebar({ hidden }: { hidden: boolean }) {
             }}
             onMouseLeave={e => {
               (e.currentTarget).style.background = 'transparent'
-              ;(e.currentTarget).style.color = 'var(--c-44)'
+              ;(e.currentTarget).style.color = 'var(--t-44)'
             }}
           >
             <LogOut size={13} />

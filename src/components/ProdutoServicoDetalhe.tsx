@@ -74,16 +74,16 @@ export function ProdutoDetalheModal({ produto: p, verCusto, podeEditar, onClose,
 
       <SecaoDetalhe titulo="Últimas movimentações">
         {movimentos === null ? (
-          <p style={{ fontSize: '12px', color: 'var(--c-55)' }}>Carregando...</p>
+          <p style={{ fontSize: '12px', color: 'var(--t-55)' }}>Carregando...</p>
         ) : movimentos.length === 0 ? (
-          <p style={{ fontSize: '12px', color: 'var(--c-55)' }}>Nenhuma movimentação registrada.</p>
+          <p style={{ fontSize: '12px', color: 'var(--t-55)' }}>Nenhuma movimentação registrada.</p>
         ) : (
           <div className="detalhe-lista">
             {movimentos.map(m => (
               <div key={m.id} className="detalhe-lista-item">
                 <span style={{ width: '84px', color: 'var(--c-fff)', flexShrink: 0 }}>{MOVIMENTO_LABEL[m.tipo] ?? m.tipo}</span>
                 <span className="texto-cortado" style={{ flex: 1 }}>{m.motivo ?? '—'}</span>
-                <span style={{ color: 'var(--c-66)', flexShrink: 0 }}>{formatDateTime(m.created_at)}</span>
+                <span style={{ color: 'var(--t-66)', flexShrink: 0 }}>{formatDateTime(m.created_at)}</span>
                 <span className="valor-num" style={{ width: '44px', textAlign: 'right', color: m.quantidade < 0 ? 'var(--c-a3)' : 'var(--c-fff)', flexShrink: 0 }}>
                   {m.quantidade > 0 ? `+${m.quantidade}` : m.quantidade}
                 </span>
@@ -132,7 +132,7 @@ export function ServicoDetalheModal({ servico: s, podeEditar, onClose, onEditar 
             ))}
           </div>
         ) : (
-          <p style={{ fontSize: '12px', color: 'var(--c-55)' }}>Nenhum profissional vinculado.</p>
+          <p style={{ fontSize: '12px', color: 'var(--t-55)' }}>Nenhum profissional vinculado.</p>
         )}
       </SecaoDetalhe>
     </ModalDetalhe>

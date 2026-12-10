@@ -153,10 +153,10 @@ export default function EmpresaDetalhe() {
   const temAdmin = vinculados.some(u => u.papel === 'administrador' && u.ativo)
 
   if (loading) {
-    return <div className="page"><p style={{ color: 'var(--c-66)', fontSize: '13px' }}>Carregando...</p></div>
+    return <div className="page"><p style={{ color: 'var(--t-66)', fontSize: '13px' }}>Carregando...</p></div>
   }
   if (!empresa) {
-    return <div className="page"><p style={{ color: 'var(--c-66)', fontSize: '13px' }}>Loja não encontrada.</p></div>
+    return <div className="page"><p style={{ color: 'var(--t-66)', fontSize: '13px' }}>Loja não encontrada.</p></div>
   }
 
   const recebido = mensalidades.filter(m => m.status === 'paga').reduce((s, m) => s + Number(m.valor_pago ?? m.valor), 0)
@@ -319,7 +319,7 @@ export default function EmpresaDetalhe() {
           )}
 
           {vinculados.length === 0 ? (
-            <div className="card" style={{ padding: '32px', textAlign: 'center', color: 'var(--c-66)', fontSize: '13px' }}>Nenhum usuário nesta loja ainda.</div>
+            <div className="card" style={{ padding: '32px', textAlign: 'center', color: 'var(--t-66)', fontSize: '13px' }}>Nenhum usuário nesta loja ainda.</div>
           ) : (
             <div className="usuarios-lista">
               {vinculados.map(u => (

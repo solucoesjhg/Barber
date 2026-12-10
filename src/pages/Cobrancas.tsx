@@ -88,7 +88,7 @@ export default function Cobrancas() {
       <div className="page-header-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', gap: '12px', flexWrap: 'wrap' }}>
         <div>
           <h1 style={{ fontSize: '24px', color: 'var(--c-fff)' }}>Cobranças</h1>
-          <p style={{ fontSize: '13px', color: 'var(--c-55)', marginTop: '3px' }}>Mensalidades das lojas · {rotuloCompetencia(`${mes}-01`)}</p>
+          <p style={{ fontSize: '13px', color: 'var(--t-55)', marginTop: '3px' }}>Mensalidades das lojas · {rotuloCompetencia(`${mes}-01`)}</p>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <input className="input" type="month" value={mes} onChange={e => e.target.value && setMes(e.target.value)} style={{ width: 'auto' }} aria-label="Mês" />
@@ -123,7 +123,7 @@ export default function Cobrancas() {
           <Search size={13} />
           <input placeholder="Buscar loja..." value={busca} onChange={e => setBusca(e.target.value)} />
           {busca && (
-            <button onClick={() => setBusca('')} aria-label="Limpar busca" style={{ background: 'none', border: 'none', color: 'var(--c-55)', cursor: 'pointer', display: 'flex' }}>
+            <button onClick={() => setBusca('')} aria-label="Limpar busca" style={{ background: 'none', border: 'none', color: 'var(--t-55)', cursor: 'pointer', display: 'flex' }}>
               <X size={12} />
             </button>
           )}
@@ -131,7 +131,7 @@ export default function Cobrancas() {
       </div>
 
       {loading ? (
-        <div className="card" style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>Carregando...</div>
+        <div className="card" style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>Carregando...</div>
       ) : (
         <MensalidadesLista mensalidades={visiveis} mostrarEmpresa onAlterado={carregar} vazio="Nenhuma cobrança neste mês. Use “Gerar mensalidades do mês”." />
       )}

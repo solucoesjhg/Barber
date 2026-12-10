@@ -114,13 +114,13 @@ export default function Configuracoes() {
   }
 
   if (loading || perfilLoading) {
-    return <div className="page"><p style={{ color: 'var(--c-44)', fontSize: '13px' }}>Carregando...</p></div>
+    return <div className="page"><p style={{ color: 'var(--t-44)', fontSize: '13px' }}>Carregando...</p></div>
   }
 
   if (!empresaId) {
     return (
       <div className="page">
-        <p style={{ color: 'var(--c-44)', fontSize: '13px' }}>Sua conta não está vinculada a nenhuma loja, então não há configurações pra mostrar.</p>
+        <p style={{ color: 'var(--t-44)', fontSize: '13px' }}>Sua conta não está vinculada a nenhuma loja, então não há configurações pra mostrar.</p>
       </div>
     )
   }
@@ -132,7 +132,7 @@ export default function Configuracoes() {
       <div className="page-header-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '16px' }}>
         <div>
           <h1 style={{ fontSize: '22px', color: 'var(--c-fff)' }}>Configurações</h1>
-          {!podeEditar && <p style={{ fontSize: '12px', color: 'var(--c-55)', marginTop: '2px' }}>Somente leitura</p>}
+          {!podeEditar && <p style={{ fontSize: '12px', color: 'var(--t-55)', marginTop: '2px' }}>Somente leitura</p>}
         </div>
         {podeEditar && (
           <button className="btn btn-primary btn-sm" onClick={handleSave} disabled={saving} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -196,7 +196,7 @@ export default function Configuracoes() {
           <Linha rotulo="Horário de funcionamento">
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <input className="input cfg-input" type="time" style={{ width: '110px' }} value={form.horario_abertura ?? ''} onChange={e => set('horario_abertura', e.target.value)} />
-              <span style={{ fontSize: '12px', color: 'var(--c-55)' }}>às</span>
+              <span style={{ fontSize: '12px', color: 'var(--t-55)' }}>às</span>
               <input className="input cfg-input" type="time" style={{ width: '110px' }} value={form.horario_fechamento ?? ''} onChange={e => set('horario_fechamento', e.target.value)} />
             </div>
           </Linha>

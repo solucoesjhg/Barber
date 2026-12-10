@@ -209,7 +209,7 @@ export default function EntradaProdutosModal({ produtos, onClose, onSuccess }: {
           <div>
             <h2 style={{ fontSize: '18px', color: 'var(--c-fff)' }}>Nova Entrada de Mercadoria</h2>
             {!resultado && (
-              <p style={{ fontSize: '12px', color: 'var(--c-55)', marginTop: '3px' }}>
+              <p style={{ fontSize: '12px', color: 'var(--t-55)', marginTop: '3px' }}>
                 O preço à vista já vem sugerido (80% sobre o valor pago) — edite se quiser.
               </p>
             )}
@@ -226,11 +226,11 @@ export default function EntradaProdutosModal({ produtos, onClose, onSuccess }: {
                   borderRadius: '8px', background: 'rgba(var(--ink),0.03)', border: '1px solid var(--c-25)',
                 }}>
                   <div style={{ width: '28px', height: '28px', borderRadius: '6px', background: 'var(--c-1f)', border: '1px solid var(--c-2a)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <Package size={13} style={{ color: 'var(--c-55)' }} />
+                    <Package size={13} style={{ color: 'var(--t-55)' }} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p style={{ fontSize: '13px', fontWeight: 500, color: 'var(--c-fff)' }}>{r.nome}</p>
-                    <p style={{ fontSize: '11px', color: 'var(--c-55)', marginTop: '2px' }}>
+                    <p style={{ fontSize: '11px', color: 'var(--t-55)', marginTop: '2px' }}>
                       +{r.quantidade} un · custo {formatCurrency(r.custo_unitario)}
                     </p>
                   </div>
@@ -240,7 +240,7 @@ export default function EntradaProdutosModal({ produtos, onClose, onSuccess }: {
                 </div>
               ))}
             </div>
-            <p style={{ fontSize: '12px', color: 'var(--c-55)', marginBottom: '14px' }}>
+            <p style={{ fontSize: '12px', color: 'var(--t-55)', marginBottom: '14px' }}>
               {aVista
                 ? `Pago à vista — saiu de ${contasFinanceiras.find(c => c.id === contaFinanceiraId)?.nome ?? 'uma conta'}.`
                 : `A prazo — título criado em Contas a Pagar, vencendo em ${formatDate(dataVencimento)}.`}
@@ -270,8 +270,8 @@ export default function EntradaProdutosModal({ produtos, onClose, onSuccess }: {
                         {item.produtoId ? (
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '9px 12px', background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: '8px' }}>
                             <span style={{ flex: 1, fontSize: '13px', color: 'var(--c-fff)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.nome}</span>
-                            <span style={{ fontSize: '10px', color: 'var(--c-55)', flexShrink: 0 }}>existente</span>
-                            <button onClick={() => limparSelecao(item.id)} style={{ background: 'transparent', border: 'none', color: 'var(--c-66)', cursor: 'pointer', padding: '2px', display: 'flex', flexShrink: 0 }}>
+                            <span style={{ fontSize: '10px', color: 'var(--t-55)', flexShrink: 0 }}>existente</span>
+                            <button onClick={() => limparSelecao(item.id)} style={{ background: 'transparent', border: 'none', color: 'var(--t-66)', cursor: 'pointer', padding: '2px', display: 'flex', flexShrink: 0 }}>
                               <X size={12} />
                             </button>
                           </div>
@@ -314,7 +314,7 @@ export default function EntradaProdutosModal({ produtos, onClose, onSuccess }: {
                                 onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
                               >
                                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.nome}</span>
-                                <span style={{ fontSize: '10px', color: 'var(--c-55)', flexShrink: 0 }}>custo atual {formatCurrency(p.preco_custo)}</span>
+                                <span style={{ fontSize: '10px', color: 'var(--t-55)', flexShrink: 0 }}>custo atual {formatCurrency(p.preco_custo)}</span>
                               </button>
                             ))}
                           </div>
@@ -355,7 +355,7 @@ export default function EntradaProdutosModal({ produtos, onClose, onSuccess }: {
                     </div>
 
                     {item.qtdTotal > 0 && Number(item.valorPago) >= 0 && (
-                      <p style={{ fontSize: '11px', color: 'var(--c-55)', marginTop: '8px' }}>
+                      <p style={{ fontSize: '11px', color: 'var(--t-55)', marginTop: '8px' }}>
                         Custo rateado (c/ frete): <strong style={{ color: 'var(--c-a3)' }}>{formatCurrency(item.custoUnitario)}</strong>
                       </p>
                     )}
@@ -391,7 +391,7 @@ export default function EntradaProdutosModal({ produtos, onClose, onSuccess }: {
                     flex: 1, padding: '9px 12px', borderRadius: '8px', fontFamily: 'inherit',
                     border: aVista ? '1px solid var(--c-fff)' : '1px solid var(--c-2a)',
                     background: aVista ? 'rgba(var(--ink),0.08)' : 'transparent',
-                    color: aVista ? 'var(--c-fff)' : 'var(--c-66)', fontSize: '13px', cursor: 'pointer',
+                    color: aVista ? 'var(--c-fff)' : 'var(--t-66)', fontSize: '13px', cursor: 'pointer',
                   }}
                 >
                   À vista
@@ -402,7 +402,7 @@ export default function EntradaProdutosModal({ produtos, onClose, onSuccess }: {
                     flex: 1, padding: '9px 12px', borderRadius: '8px', fontFamily: 'inherit',
                     border: !aVista ? '1px solid var(--c-fff)' : '1px solid var(--c-2a)',
                     background: !aVista ? 'rgba(var(--ink),0.08)' : 'transparent',
-                    color: !aVista ? 'var(--c-fff)' : 'var(--c-66)', fontSize: '13px', cursor: 'pointer',
+                    color: !aVista ? 'var(--c-fff)' : 'var(--t-66)', fontSize: '13px', cursor: 'pointer',
                   }}
                 >
                   A prazo
@@ -416,7 +416,7 @@ export default function EntradaProdutosModal({ produtos, onClose, onSuccess }: {
                 </select>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <p style={{ fontSize: '11px', color: 'var(--c-55)' }}>
+                  <p style={{ fontSize: '11px', color: 'var(--t-55)' }}>
                     Não sai do caixa agora — cria um título em Contas a Pagar, vencendo em {formatDate(dataVencimento)}.
                   </p>
                   <CampoBusca
@@ -441,11 +441,11 @@ export default function EntradaProdutosModal({ produtos, onClose, onSuccess }: {
 
             <div style={{ padding: '14px 16px', background: 'rgba(var(--ink),0.04)', borderRadius: '8px', marginBottom: '18px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '12px', color: 'var(--c-66)' }}>Total pago nas peças</span>
+                <span style={{ fontSize: '12px', color: 'var(--t-66)' }}>Total pago nas peças</span>
                 <span style={{ fontSize: '13px', color: 'var(--c-a3)' }}>{formatCurrency(totalPago)}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '12px', color: 'var(--c-66)' }}>Frete + despesas − desconto</span>
+                <span style={{ fontSize: '12px', color: 'var(--t-66)' }}>Frete + despesas − desconto</span>
                 <span style={{ fontSize: '13px', color: 'var(--c-a3)' }}>{formatCurrency(totalExtra)}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '6px', borderTop: '1px solid var(--c-26)' }}>
@@ -454,7 +454,7 @@ export default function EntradaProdutosModal({ produtos, onClose, onSuccess }: {
               </div>
             </div>
 
-            {error && <p style={{ fontSize: '12px', color: 'var(--c-66)', marginBottom: '12px' }}>{error}</p>}
+            {error && <p style={{ fontSize: '12px', color: 'var(--t-66)', marginBottom: '12px' }}>{error}</p>}
             <div className="modal-actions" style={{ display: 'flex', gap: '10px' }}>
               <button className="btn btn-secondary" style={{ flex: 1 }} onClick={onClose}>
                 Cancelar <span className="shortcut-hint">(Esc)</span>

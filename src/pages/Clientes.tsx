@@ -127,15 +127,15 @@ function ClienteDetalhe({ cliente: c, podeEditar, verAgenda, verContas, abrirPar
       {verAgenda && (
         <SecaoDetalhe titulo="Últimos atendimentos">
           {atendimentos === null ? (
-            <p style={{ fontSize: '12px', color: 'var(--c-55)' }}>Carregando...</p>
+            <p style={{ fontSize: '12px', color: 'var(--t-55)' }}>Carregando...</p>
           ) : atendimentos.length === 0 ? (
-            <p style={{ fontSize: '12px', color: 'var(--c-55)' }}>Nenhum agendamento para este cliente.</p>
+            <p style={{ fontSize: '12px', color: 'var(--t-55)' }}>Nenhum agendamento para este cliente.</p>
           ) : (
             <div className="detalhe-lista">
               {atendimentos.map(a => (
                 <div key={a.id} className="detalhe-lista-item">
                   <span className="valor-num" style={{ color: 'var(--c-fff)', flexShrink: 0 }}>
-                    {formatDate(a.data_hora)} <span style={{ color: 'var(--c-66)' }}>{formatTime(a.data_hora)}</span>
+                    {formatDate(a.data_hora)} <span style={{ color: 'var(--t-66)' }}>{formatTime(a.data_hora)}</span>
                   </span>
                   <span className="texto-cortado" style={{ flex: 1 }}>
                     {[a.servico?.nome, a.profissional?.nome].filter(Boolean).join(' · ') || '—'}
@@ -254,7 +254,7 @@ export default function Clientes() {
       <div className="page-header-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '28px' }}>
         <div>
           <h1 style={{ fontSize: '24px', color: 'var(--c-fff)' }}>Clientes</h1>
-          <p style={{ fontSize: '13px', color: 'var(--c-55)', marginTop: '3px' }}>
+          <p style={{ fontSize: '13px', color: 'var(--t-55)', marginTop: '3px' }}>
             {clientes.filter(c => c.ativo).length} ativos · {clientes.length} cadastrados
           </p>
         </div>
@@ -274,7 +274,7 @@ export default function Clientes() {
         borderRadius: '8px',
         marginBottom: '20px',
       }}>
-        <Search size={14} style={{ color: 'var(--c-44)', flexShrink: 0 }} />
+        <Search size={14} style={{ color: 'var(--t-44)', flexShrink: 0 }} />
         <input
           style={{ flex: 1, background: 'transparent', border: 'none', outline: 'none', fontSize: '13px', color: 'var(--c-fff)', fontFamily: 'inherit' }}
           placeholder="Buscar por nome ou telefone..."
@@ -282,7 +282,7 @@ export default function Clientes() {
           onChange={e => setSearch(e.target.value)}
         />
         {search && (
-          <button onClick={() => setSearch('')} style={{ background: 'none', border: 'none', color: 'var(--c-55)', cursor: 'pointer', padding: '2px' }}>
+          <button onClick={() => setSearch('')} style={{ background: 'none', border: 'none', color: 'var(--t-55)', cursor: 'pointer', padding: '2px' }}>
             <X size={13} />
           </button>
         )}
@@ -299,7 +299,7 @@ export default function Clientes() {
           minWidth: '720px', gridTemplateColumns: '1fr 150px minmax(150px, 200px) 96px 70px 36px', gap: '12px', alignItems: 'center',
           padding: '10px 20px',
           borderBottom: '1px solid var(--c-22)',
-          fontSize: '10px', fontWeight: 600, color: 'var(--c-44)',
+          fontSize: '10px', fontWeight: 600, color: 'var(--t-44)',
           textTransform: 'uppercase', letterSpacing: '0.1em',
           background: 'var(--header-bg)',
         }}>
@@ -312,11 +312,11 @@ export default function Clientes() {
         </div>
 
         {loading ? (
-          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>
+          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>
             Carregando...
           </div>
         ) : filtered.length === 0 ? (
-          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>
+          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>
             Nenhum cliente encontrado.
           </div>
         ) : filtered.map((c, i) => (
@@ -358,12 +358,12 @@ export default function Clientes() {
               )}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--c-a3)' }}>
-              <Phone size={11} style={{ color: 'var(--c-44)' }} /> {exibirTelefone(c.telefone)}
+              <Phone size={11} style={{ color: 'var(--t-44)' }} /> {exibirTelefone(c.telefone)}
             </div>
-            <div className="texto-cortado" style={{ fontSize: '13px', color: 'var(--c-55)' }}>
+            <div className="texto-cortado" style={{ fontSize: '13px', color: 'var(--t-55)' }}>
               {c.email ?? <span style={{ color: 'var(--c-33)' }}>—</span>}
             </div>
-            <div style={{ fontSize: '12px', color: 'var(--c-44)' }}>{formatDate(c.created_at)}</div>
+            <div style={{ fontSize: '12px', color: 'var(--t-44)' }}>{formatDate(c.created_at)}</div>
             <div>
               <button
                 className={`status-pill${c.ativo ? '' : ' inativo'}`}
@@ -419,11 +419,11 @@ export default function Clientes() {
                     </span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Phone size={11} style={{ color: 'var(--c-44)' }} />
-                    <span style={{ fontSize: '12px', color: 'var(--c-66)' }}>{exibirTelefone(c.telefone)}</span>
+                    <Phone size={11} style={{ color: 'var(--t-44)' }} />
+                    <span style={{ fontSize: '12px', color: 'var(--t-66)' }}>{exibirTelefone(c.telefone)}</span>
                   </div>
                   {c.email && (
-                    <p className="entity-subtle" style={{ fontSize: '11px', color: 'var(--c-44)', marginTop: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <p className="entity-subtle" style={{ fontSize: '11px', color: 'var(--t-44)', marginTop: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {c.email}
                     </p>
                   )}
@@ -434,7 +434,7 @@ export default function Clientes() {
 
               <div className="entity-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div className="entity-subtle">
-                  <p style={{ fontSize: '10px', color: 'var(--c-44)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Cadastro</p>
+                  <p style={{ fontSize: '10px', color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Cadastro</p>
                   <p style={{ fontSize: '13px', color: 'var(--c-a3)' }}>{formatDate(c.created_at)}</p>
                 </div>
                 {podeEditar && (
@@ -453,7 +453,7 @@ export default function Clientes() {
         </div>
       )}
       {!loading && filtered.length === 0 && (
-        <div className="card mobile-only-grid" style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>
+        <div className="card mobile-only-grid" style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>
           Nenhum cliente encontrado.
         </div>
       )}

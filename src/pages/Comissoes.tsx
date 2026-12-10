@@ -126,7 +126,7 @@ export default function Comissoes() {
       <div className="page-header-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
         <div>
           <h1 style={{ fontSize: '24px', color: 'var(--c-fff)' }}>Comissões</h1>
-          <p style={{ fontSize: '13px', color: 'var(--c-55)', marginTop: '3px' }}>
+          <p style={{ fontSize: '13px', color: 'var(--t-55)', marginTop: '3px' }}>
             Geradas pelas vendas{podeGerenciar ? '' : ' · somente as suas'}
           </p>
         </div>
@@ -153,7 +153,7 @@ export default function Comissoes() {
       {aba === 'fechamentos' && (
         <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
           {fechamentos.length === 0 ? (
-            <div style={{ padding: '48px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>Nenhum fechamento ainda. Use “Fechar comissão”.</div>
+            <div style={{ padding: '48px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>Nenhum fechamento ainda. Use “Fechar comissão”.</div>
           ) : fechamentos.map((f, i) => (
             <div key={f.id} className="list-row clicavel" onClick={() => setHoleriteId(f.id)} style={{
               display: 'grid', gridTemplateColumns: 'minmax(160px, 1fr) 120px 120px 130px', gap: '12px', minWidth: '560px',
@@ -174,7 +174,7 @@ export default function Comissoes() {
       {aba === 'vales' && (
         <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
           {valesAbertos.length === 0 ? (
-            <div style={{ padding: '48px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>Nenhum vale em aberto.</div>
+            <div style={{ padding: '48px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>Nenhum vale em aberto.</div>
           ) : valesAbertos.map((v, i) => (
             <div key={v.id} className="list-row" style={{
               display: 'grid', gridTemplateColumns: podeGerenciar ? 'minmax(160px, 1fr) 110px 32px' : 'minmax(160px, 1fr) 110px', gap: '12px',
@@ -224,7 +224,7 @@ export default function Comissoes() {
         <div className="list-header" style={{
           display: 'grid', minWidth: '700px', gridTemplateColumns: colunas, gap: '12px', alignItems: 'center',
           padding: '10px 20px', borderBottom: '1px solid var(--c-22)',
-          fontSize: '10px', fontWeight: 600, color: 'var(--c-44)', textTransform: 'uppercase', letterSpacing: '0.1em',
+          fontSize: '10px', fontWeight: 600, color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.1em',
           background: 'var(--header-bg)',
         }}>
           <span className="celula-check">
@@ -236,11 +236,11 @@ export default function Comissoes() {
         </div>
 
         {loading ? (
-          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>Carregando...</div>
+          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>Carregando...</div>
         ) : erro ? (
-          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--c-66)', fontSize: '13px' }}>{erro}</div>
+          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--t-66)', fontSize: '13px' }}>{erro}</div>
         ) : filtradas.length === 0 ? (
-          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>Nenhuma comissão no período.</div>
+          <div style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>Nenhuma comissão no período.</div>
         ) : filtradas.map((c, i) => (
           <motion.div
             key={c.id}
@@ -260,7 +260,7 @@ export default function Comissoes() {
             <div style={{ minWidth: 0 }}>
               <p className="texto-cortado" style={{ fontSize: '13px', fontWeight: 500, color: 'var(--c-fff)' }}>
                 {nomeExibicao(c)}
-                {!c.profissional_id && c.usuario_id && <span style={{ fontSize: '11px', color: 'var(--c-55)', fontWeight: 400 }}> · venda</span>}
+                {!c.profissional_id && c.usuario_id && <span style={{ fontSize: '11px', color: 'var(--t-55)', fontWeight: 400 }}> · venda</span>}
               </p>
               <p className="subtexto">{formatDateTime(c.created_at)}{c.fechamento_id && <span className="badge badge-done" style={{ marginLeft: '6px', fontSize: '9px', padding: '1px 6px' }}>Paga</span>}</p>
             </div>

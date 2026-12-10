@@ -82,7 +82,7 @@ export default function PainelProfissional({ profissionalId }: { profissionalId:
               <strong className="valor-num">{new Date(a.data_hora).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</strong>
               <span className="texto-cortado">{a.cliente?.nome ?? 'Sem cliente'}{a.servico ? ` · ${a.servico.nome}` : ''}</span>
               <span className="subtexto">{STATUS_LABEL[a.status] ?? a.status}</span>
-              <ChevronRight size={13} style={{ color: 'var(--c-44)' }} />
+              <ChevronRight size={13} style={{ color: 'var(--t-44)' }} />
             </button>
           ))}
         </div>

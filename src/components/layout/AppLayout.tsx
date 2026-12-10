@@ -137,7 +137,7 @@ export default function AppLayout() {
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 width: '28px', height: '28px',
                 background: 'transparent', border: '1px solid var(--c-25)', borderRadius: '6px',
-                color: 'var(--c-66)', cursor: 'pointer', marginRight: '4px',
+                color: 'var(--t-66)', cursor: 'pointer', marginRight: '4px',
               }}
             >
               {sidebarHidden ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
@@ -145,7 +145,7 @@ export default function AppLayout() {
             <span
               onClick={() => navigate('/inicio')}
               className="texto-cortado"
-              style={{ fontSize: '12px', color: 'var(--c-55)', cursor: 'pointer', maxWidth: '180px' }}
+              style={{ fontSize: '12px', color: 'var(--t-55)', cursor: 'pointer', maxWidth: '180px' }}
             >
               {raizCaminho}
             </span>
@@ -170,7 +170,7 @@ export default function AppLayout() {
               borderRadius: '8px',
               cursor: 'text',
             }}>
-              <Search size={12} style={{ color: 'var(--c-44)' }} />
+              <Search size={12} style={{ color: 'var(--t-44)' }} />
               <input
                 type="text"
                 placeholder="Buscar..."
@@ -209,7 +209,7 @@ export default function AppLayout() {
             transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
           >
             {perfilLoading ? (
-              <div style={{ padding: '56px', textAlign: 'center', color: 'var(--c-44)', fontSize: '13px' }}>Carregando...</div>
+              <div style={{ padding: '56px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>Carregando...</div>
             ) : bloqueio ? (
               <div style={{ padding: '80px 40px', textAlign: 'center', maxWidth: '460px', margin: '0 auto' }}>
                 <h2 style={{ fontSize: '18px', color: 'var(--c-fff)', marginBottom: '10px' }}>Acesso suspenso</h2>

@@ -164,7 +164,7 @@ export default function AgendamentoDetalheModal({ agendamento: ag, podeEditar, p
             )}
           </>
         ) : (
-          <p className="detalhe-valor" style={{ color: ag.observacoes ? 'var(--c-fff)' : 'var(--c-55)', whiteSpace: 'pre-wrap' }}>
+          <p className="detalhe-valor" style={{ color: ag.observacoes ? 'var(--c-fff)' : 'var(--t-55)', whiteSpace: 'pre-wrap' }}>
             {ag.observacoes || 'Sem observação.'}
           </p>
         )}
