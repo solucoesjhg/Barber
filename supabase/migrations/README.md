@@ -116,3 +116,21 @@ permissões por tela (`20261019000001`).
   comissão de uma venda grava `status = 'cancelada'` (não precisa de
   mudança no banco para isso).
 - Pode rodar de novo sem problema (idempotente).
+
+## Conector de IA — piloto JHG (20261210000001)
+
+`20261210000001_conector_ia.sql` — API somente leitura para agentes de IA
+(ChatGPT, Claude, Gemini, Muse...). Precisa também publicar a Edge Function
+`conector-ia` (passo a passo em `supabase/functions/conector-ia/README.md`).
+
+- Esquema `jhg` com as views padrão do contrato: `vw_jhg_produtos`,
+  `vw_jhg_produto_detalhes` e `vw_jhg_clientes`. Não é exposto pela API do
+  Supabase; só a função `ia_consultar` lê as views.
+- Chaves por loja em `ia_chaves` (só o hash SHA-256 fica guardado) e log em
+  `ia_requisicoes` (sem o termo buscado; apaga sozinho depois de 90 dias).
+- O administrador cria e revoga as chaves em **Configurações → Assistente
+  de IA**. Cada chave escolhe se mostra o custo e o desconto máximo (que
+  vira o `preco_minimo` para o vendedor).
+- Respostas com no máximo 15 itens, sem campos vazios, com instrução de
+  parada e trava de 30 consultas por minuto por chave.
+- Pode rodar de novo sem problema (idempotente).

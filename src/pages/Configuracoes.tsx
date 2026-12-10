@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type ChangeEvent, type ReactNode } from 'react'
+import { useState, useEffect, useRef, type ChangeEvent } from 'react'
 import { Save, Upload, Trash2, ImageIcon } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { Link } from 'react-router-dom'
@@ -8,6 +8,8 @@ import { useLoja } from '../hooks/useLoja'
 import { MENSAGEM_PADRAO } from '../lib/whatsapp'
 import type { Configuracoes as ConfigRow } from '../types'
 import { exibirTelefone, mascaraCpfCnpj, mascaraTelefone } from '../lib/mascaras'
+import { Linha, Chave } from '../components/ConfigLinha'
+import ConectorIA from '../components/ConectorIA'
 
 const TAMANHO_MAX_ARQUIVO = 5 * 1024 * 1024
 const CORES_LOJA = ['#2563eb', '#0ea5e9', '#10b981', '#16a34a', '#f59e0b', '#ea580c', '#dc2626', '#db2777', '#7c3aed', '#a16207']
@@ -44,7 +46,7 @@ function prepararLogo(arquivo: File): Promise<string> {
 }
 
 export default function Configuracoes() {
-  const { empresaId, loading: perfilLoading } = usePerfil()
+  const { empresaId, papel, loading: perfilLoading } = usePerfil()
   const { podeEditar: podeEditarTela } = usePermissoes()
   const { recarregar: recarregarLoja } = useLoja()
   const podeEditar = podeEditarTela('configuracoes')
@@ -55,7 +57,9 @@ export default function Configuracoes() {
   const [saved, setSaved] = useState(false)
   const [processandoLogo, setProcessandoLogo] = useState(false)
   const logoInputRef = useRef<HTMLInputElement>(null)
-  const [aba, setAba] = useState<(typeof ABAS_CONFIG)[number]>('Loja')
+  const [aba, setAba] = useState<Aba>('Loja')
+  // Chaves do Assistente de IA: só o administrador (o banco confere de novo).
+  const abas: readonly Aba[] = papel === 'administrador' ? [...ABAS_CONFIG, ABA_IA] : ABAS_CONFIG
 
   async function escolherLogo(e: ChangeEvent<HTMLInputElement>) {
     const arquivo = e.target.files?.[0]
@@ -134,7 +138,7 @@ export default function Configuracoes() {
           <h1 style={{ fontSize: '22px', color: 'var(--c-fff)' }}>Configurações</h1>
           {!podeEditar && <p style={{ fontSize: '12px', color: 'var(--c-55)', marginTop: '2px' }}>Somente leitura</p>}
         </div>
-        {podeEditar && (
+        {podeEditar && aba !== ABA_IA && (
           <button className="btn btn-primary btn-sm" onClick={handleSave} disabled={saving} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Save size={13} /> {saving ? 'Salvando...' : saved ? 'Salvo!' : 'Salvar'}
           </button>
@@ -143,11 +147,12 @@ export default function Configuracoes() {
       {error && <p className="aviso-erro" style={{ marginBottom: '12px' }}>{error}</p>}
 
       <div className="perm-abas" role="tablist" style={{ marginBottom: '12px' }}>
-        {ABAS_CONFIG.map(a => (
+        {abas.map(a => (
           <button key={a} role="tab" aria-selected={aba === a} className={`perm-aba${aba === a ? ' ativa' : ''}`} onClick={() => setAba(a)}>{a}</button>
         ))}
       </div>
 
+      {aba === ABA_IA ? <ConectorIA /> : (
       <fieldset disabled={!podeEditar} className="cfg-lista">
         {aba === 'Loja' && (<>
           <Linha rotulo="Logo" ajuda="Quadrado, de preferência com fundo transparente">
@@ -255,31 +260,11 @@ export default function Configuracoes() {
           </Linha>
         </>)}
       </fieldset>
+      )}
     </div>
   )
 }
 
 const ABAS_CONFIG = ['Loja', 'Agenda', 'Caixa', 'Vendas e estoque'] as const
-
-/** Uma configuração: nome (e uma linha de ajuda) à esquerda, controle à direita. */
-function Linha({ rotulo, ajuda, children }: { rotulo: string; ajuda?: string; children: ReactNode }) {
-  return (
-    <div className="cfg-linha">
-      <div style={{ minWidth: 0 }}>
-        <p className="cfg-rotulo">{rotulo}</p>
-        {ajuda && <p className="cfg-ajuda">{ajuda}</p>}
-      </div>
-      <div className="cfg-controle">{children}</div>
-    </div>
-  )
-}
-
-/** Liga/desliga. */
-function Chave({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <label className="cfg-chave">
-      <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} />
-      <span />
-    </label>
-  )
-}
+const ABA_IA = 'Assistente de IA'
+type Aba = (typeof ABAS_CONFIG)[number] | typeof ABA_IA

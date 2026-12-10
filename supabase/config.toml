@@ -38,3 +38,8 @@ enable_confirmations = false
 
 [auth.sms]
 enable_signup = false
+
+# Conector de IA: a autenticação é pela chave do Assistente de IA
+# (X-API-Key), não pelo login do Supabase.
+[functions.conector-ia]
+verify_jwt = false
