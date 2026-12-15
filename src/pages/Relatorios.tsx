@@ -399,9 +399,10 @@ export default function Relatorios() {
         return {
           comandaId: i.comanda?.id,
           celulas: [
-            formatDate(i.comanda?.data), i.comanda?.cliente_nome || 'Balcão', resumoDaComanda.get(i.comanda?.id) ?? '',
+            // Sem custo/taxa fica zero (como no app que eles usavam).
+            formatDate(i.comanda?.data), i.profissional?.nome ?? d.nome, i.comanda?.cliente_nome || 'Balcão', resumoDaComanda.get(i.comanda?.id) ?? '',
             i.quantidade > 1 ? `${i.nome} ×${i.quantidade}` : i.nome,
-            moeda(Number(i.preco_unitario)), moeda(v.valor), v.taxa > 0 ? moeda(v.taxa) : '—', v.custo > 0 ? moeda(v.custo) : '—',
+            moeda(Number(i.preco_unitario)), moeda(v.valor), moeda(v.taxa), moeda(v.custo),
           ],
         }
       })
@@ -419,12 +420,12 @@ export default function Relatorios() {
           { rotulo: 'Total a pagar', valor: moeda(comissao - adiantamento), destaque: true },
         ],
         colunas: [
-          { titulo: 'Data' }, { titulo: 'Cliente' }, { titulo: 'Comanda' }, { titulo: 'Serviço' },
+          { titulo: 'Data' }, { titulo: 'Profissional' }, { titulo: 'Cliente' }, { titulo: 'Comanda' }, { titulo: 'Serviço' },
           { titulo: 'Valor unit.', numero: true }, { titulo: 'Valor cobrado', numero: true },
           { titulo: 'Taxa máquina', numero: true }, { titulo: 'Custo', numero: true },
         ],
         linhas,
-        total: ['Total', '', '', '', '', moeda(fat), moeda(taxa), moeda(custo)],
+        total: ['Total', '', '', '', '', '', moeda(fat), moeda(taxa), moeda(custo)],
         vazio: 'Nenhum atendimento no período.',
       }
     }
