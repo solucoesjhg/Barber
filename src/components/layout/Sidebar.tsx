@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  LayoutDashboard, Calendar, ShoppingCart, Wallet, Users,
+  LayoutDashboard, Calendar, ShoppingCart, Users,
   Scissors, Package, Truck, BarChart2, ArrowDownCircle, ArrowUpCircle,
   Percent, FileBarChart, FileText, ClipboardList, Settings, UserCog, LogOut, Sun, Moon, Building2, Tags,
   ChevronDown, ChevronRight, FolderOpen, ArrowLeftRight, Receipt,
@@ -50,7 +50,6 @@ const NAV_GRUPOS: { label: string; icon: typeof LayoutDashboard; items: NavItemD
     icon: ArrowLeftRight,
     items: [
       { to: '/vendas',         icon: ShoppingCart,    label: 'Vendas',           tela: 'pdv'            },
-      { to: '/caixa',          icon: Wallet,          label: 'Caixa',            tela: 'caixa'          },
       { to: '/financeiro',     icon: BarChart2,       label: 'Financeiro',       tela: 'financeiro'     },
       { to: '/contas-pagar',   icon: ArrowUpCircle,   label: 'Contas a Pagar',   tela: 'contas_pagar'   },
       { to: '/contas-receber', icon: ArrowDownCircle, label: 'Contas a Receber', tela: 'contas_receber' },
@@ -125,7 +124,6 @@ const DESCRICAO_ITEM: Record<string, string> = {
   '/usuarios': 'Equipe, senhas, comissões e permissões',
   '/agenda': 'Horários marcados por profissional',
   '/vendas': 'Vendas de serviços e produtos',
-  '/caixa': 'Abrir, fechar, sangria e suprimento',
   '/financeiro': 'Contas Caixa/Banco e lançamentos',
   '/contas-pagar': 'Despesas, parcelas e pagamentos',
   '/contas-receber': 'Valores a receber e baixas',
