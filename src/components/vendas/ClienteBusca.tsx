@@ -25,11 +25,19 @@ export default function ClienteBusca({ nome, clienteId, onChange, placeholder = 
 }) {
   const [cadastrando, setCadastrando] = useState(false)
   const [telefone, setTelefone] = useState('')
+  // Digitou um telefone em vez do nome: o número vai para o telefone e o nome é pedido.
+  const [nomeNovo, setNomeNovo] = useState('')
+  const digitouTelefone = (t: string) => t.replace(/\D/g, '').length >= 8 && !/[a-zA-ZÀ-ÿ]/.test(t)
+  function abrirCadastro() {
+    const t = nome.trim()
+    if (digitouTelefone(t)) { setTelefone(mascaraTelefone(t)); setNomeNovo('') } else { setNomeNovo(t) }
+    setCadastrando(true); setAberto(false); setErro('')
+  }
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
 
   async function cadastrar() {
-    const n = nome.trim()
+    const n = nomeNovo.trim()
     if (n.length < 2) { setErro('Digite o nome do cliente.'); return }
     if (telefone.replace(/\D/g, '').length < 8) { setErro('Informe o telefone (com DDD).'); return }
     setSalvando(true); setErro('')
@@ -39,7 +47,7 @@ export default function ClienteBusca({ nome, clienteId, onChange, placeholder = 
     const novo = data as ClienteResumo
     cache = [...(cache ?? clientes), novo].sort((a, b) => a.nome.localeCompare(b.nome))
     setClientes(cache)
-    setCadastrando(false); setTelefone('')
+    setCadastrando(false); setTelefone(''); setNomeNovo('')
     onChange(novo.nome, novo.id)
   }
   const [clientes, setClientes] = useState<ClienteResumo[]>(cache ?? [])
@@ -103,6 +111,12 @@ export default function ClienteBusca({ nome, clienteId, onChange, placeholder = 
         </span>
       )}
       </div>
+      {termoLivre && !nomeExato && !cadastrando && (
+        <button type="button" className="btn btn-icon" title="Cadastrar este cliente" aria-label="Cadastrar este cliente"
+          onClick={abrirCadastro} style={{ width: '38px', height: '38px', flexShrink: 0 }}>
+          <UserPlus size={15} />
+        </button>
+      )}
       <button type="button" className="btn btn-icon" title="Ver todos os clientes" aria-label="Ver todos os clientes"
         onClick={() => { setAberto(false); setJanela(true) }} style={{ width: '38px', height: '38px', flexShrink: 0 }}>
         <MoreHorizontal size={15} />
@@ -122,9 +136,11 @@ export default function ClienteBusca({ nome, clienteId, onChange, placeholder = 
       )}
       {cadastrando && !clienteId && (
         <div className="cliente-busca-cadastro">
-          <p style={{ fontSize: '12px', color: 'var(--c-a3)' }}>Cadastrar <strong style={{ color: 'var(--text)' }}>{nome.trim() || 'cliente'}</strong></p>
-          <div style={{ display: 'flex', gap: '6px' }}>
-            <input className="input" style={{ fontSize: '13px', flex: 1 }} placeholder="Telefone com DDD" inputMode="tel" value={telefone} onChange={e => setTelefone(mascaraTelefone(e.target.value))} autoFocus
+          <p style={{ fontSize: '12px', color: 'var(--c-a3)' }}>Cadastrar cliente novo</p>
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+            <input className="input" style={{ fontSize: '13px', flex: '1 1 140px', minWidth: 0 }} placeholder="Nome" value={nomeNovo} onChange={e => setNomeNovo(e.target.value)} autoFocus={!nomeNovo}
+              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); cadastrar() } }} />
+            <input className="input" style={{ fontSize: '13px', flex: '1 1 140px', minWidth: 0 }} placeholder="Telefone com DDD" inputMode="tel" value={telefone} onChange={e => setTelefone(mascaraTelefone(e.target.value))} autoFocus={!!nomeNovo}
               onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); cadastrar() } }} />
             <button type="button" className="btn btn-primary btn-sm" onClick={cadastrar} disabled={salvando}>{salvando ? '...' : 'Salvar'}</button>
             <button type="button" className="btn btn-icon" aria-label="Cancelar cadastro" onClick={() => { setCadastrando(false); setErro('') }} style={{ width: '32px', height: '32px' }}><X size={12} /></button>
@@ -145,7 +161,7 @@ export default function ClienteBusca({ nome, clienteId, onChange, placeholder = 
             </button>
           ))}
           {termoLivre && !nomeExato && (
-            <button type="button" className="cliente-busca-novo" onMouseDown={e => { e.preventDefault(); setCadastrando(true); setAberto(false); setErro('') }}>
+            <button type="button" className="cliente-busca-novo" onMouseDown={e => { e.preventDefault(); abrirCadastro() }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><UserPlus size={13} /> Cadastrar “{nome.trim()}”</span>
             </button>
           )}

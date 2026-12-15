@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Clock, Play, ShoppingCart, XCircle, Receipt } from 'lucide-react'
+import { Check, Clock, ShoppingCart, XCircle, Receipt } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { formatCurrency, initials } from '../lib/utils'
 import ModalDetalhe, { Info, InfoGrade, SecaoDetalhe } from './ui/ModalDetalhe'
@@ -29,8 +29,8 @@ export function comandaAbertaDoAgendamento(ag: Agendamento): string | null {
 
 /**
  * Card de um agendamento: cliente, serviço, profissional, horário,
- * valor, observação (editável) e as ações do atendimento — confirmar,
- * iniciar, gerar a venda, concluir, não compareceu, cancelar.
+ * valor, observação (editável) e as ações do atendimento — direto para
+ * a comanda (venda), WhatsApp, não compareceu, cancelar.
  */
 export default function AgendamentoDetalheModal({ agendamento: ag, podeEditar, podeVender, verTodasVendas, onClose, onStatus, onObservacaoSalva, onGerarVenda, onVerVenda, onAbrirComanda, onLembrete }: {
   /** Lembrete aberto no WhatsApp (marca o agendamento). */
@@ -80,7 +80,7 @@ export default function AgendamentoDetalheModal({ agendamento: ag, podeEditar, p
 
   const fechado = ag.status === 'cancelado' || ag.status === 'nao_compareceu'
   const podeGerarVenda = podeVender && !vendaId && !comandaId && (
-    ag.status === 'em_atendimento' || ag.status === 'confirmado' || (ag.status === 'concluido' && verTodasVendas)
+    ag.status === 'pendente' || ag.status === 'confirmado' || ag.status === 'em_atendimento' || (ag.status === 'concluido' && verTodasVendas)
   )
 
   return (
@@ -103,25 +103,19 @@ export default function AgendamentoDetalheModal({ agendamento: ag, podeEditar, p
             </button>
           )}
           {podeGerarVenda && (
-            <button className="btn btn-primary" onClick={onGerarVenda} title="Registra a venda deste atendimento: só falta escolher a forma de pagamento">
-              <ShoppingCart size={13} /> Gerar venda
+            <button className="btn btn-primary" onClick={onGerarVenda} title="Abre a comanda do atendimento: fecha com a forma de pagamento ou inclui outros itens">
+              <ShoppingCart size={13} /> Comanda
             </button>
           )}
           {podeEditar && ag.cliente && !fechado && ag.status !== 'concluido' && (
             <BotaoWhatsApp agendamento={ag} onEnviado={onLembrete} />
-          )}
-          {podeEditar && ag.status === 'pendente' && (
-            <button className="btn btn-secondary" onClick={() => onStatus('confirmado')}><Check size={13} /> Confirmar</button>
-          )}
-          {podeEditar && ag.status === 'confirmado' && (
-            <button className="btn btn-secondary" onClick={() => onStatus('em_atendimento')}><Play size={13} /> Iniciar atendimento</button>
           )}
           {podeEditar && ag.status === 'em_atendimento' && (
             <button className="btn btn-secondary" onClick={() => onStatus('concluido')} title="Conclui o atendimento sem registrar venda">
               <Check size={13} /> Concluir sem venda
             </button>
           )}
-          {podeEditar && (ag.status === 'pendente' || ag.status === 'confirmado') && (
+          {podeEditar && (ag.status === 'pendente' || ag.status === 'confirmado' || ag.status === 'em_atendimento') && (
             <button className="btn btn-ghost" onClick={() => onStatus('nao_compareceu')}><Clock size={13} /> Não compareceu</button>
           )}
           {podeEditar && !fechado && ag.status !== 'concluido' && (

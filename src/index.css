@@ -590,23 +590,6 @@ input[type="date"], input[type="time"] { color-scheme: dark; }
     font-size: 20px !important;
   }
 
-  /* Agenda: faixa de dias rola de lado (setas ficam fixas nas pontas) */
-  .agenda-days-scroll {
-    overflow-x: auto !important;
-  }
-  .agenda-days-scroll > button {
-    flex: 0 0 44px !important;
-  }
-
-  /* Agenda: visão semanal (grade de horários) e mensal (calendário) —
-     7 colunas não cabem espremidas, então rolam de lado com largura mínima */
-  .agenda-week-scroll,
-  .agenda-month-scroll {
-    overflow-x: auto !important;
-  }
-  .agenda-week-inner { min-width: 720px; }
-  .agenda-month-inner { min-width: 560px; }
-
   /* PDV: catálogo e comanda empilham em vez de ficar lado a lado */
   .pdv-layout {
     flex-direction: column !important;
@@ -1461,3 +1444,43 @@ fieldset:disabled .cfg-chave { cursor: default; opacity: .6; }
 .badge-comanda-aberta { background: rgba(245,158,11,.12); color: #d97706; border: 1px solid rgba(245,158,11,.45); }
 .grade-ag .grade-ag-comanda { display: inline-block; margin-top: 3px; font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
   background: rgba(245,158,11,.15); color: #d97706; border: 1px solid rgba(245,158,11,.45); }
+
+/* Agenda: grade com uma só rolagem (de lado e para baixo); cabeçalho e
+   horas presos, barra de rolagem lateral embaixo da grade */
+.agenda-grade-card { padding: 0; overflow: hidden; }
+.agenda-grade-rolagem { overflow: auto; max-height: max(440px, calc(100vh - 300px)); overscroll-behavior: contain; }
+.agenda-grade-topo { position: sticky; top: 0; z-index: 5; background: var(--surface); }
+.agenda-grade-canto { position: sticky; left: 0; z-index: 6; background: var(--surface); border-right: 1px solid var(--c-1a); }
+.agenda-grade-horas { position: sticky; left: 0; z-index: 4; background: var(--surface); border-right: 1px solid var(--c-1a); }
+.agenda-grade-grupo { padding: 8px; border-left: 2px solid var(--c-2a); min-width: 0; background: var(--header-bg); }
+.agenda-grade-cabecalho { padding: 10px 6px; text-align: center; border-left: 1px solid var(--c-1a); min-width: 0; background: var(--header-bg); transition: background .15s; }
+.agenda-grade-cabecalho.inicio-grupo { border-left: 2px solid var(--c-2a); }
+.agenda-grade-cabecalho.clicavel { cursor: pointer; }
+.agenda-grade-cabecalho.clicavel:hover { background: rgba(var(--ink), 0.05); }
+/* Borda de baixo do atendimento: puxar muda a duração */
+.grade-ag-borda { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; cursor: ns-resize; touch-action: none; }
+.grade-ag-borda::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 22px; height: 3px; margin-left: -11px; border-radius: 2px; background: var(--c-55); opacity: 0; transition: opacity .15s; }
+.grade-ag:hover .grade-ag-borda::after, .grade-ag.redimensionando .grade-ag-borda::after { opacity: .9; }
+.grade-ag.redimensionando { box-shadow: 0 0 0 1.5px var(--c-fff); }
+/* Navegação da agenda (setas, dia, quantos dias) */
+.agenda-nav { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.agenda-nav-rotulo { font-size: 13px; font-weight: 500; color: var(--c-a3); flex: 1; min-width: 0; text-align: center; }
+.agenda-nav-extra { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.agenda-nav-rotulo strong { color: var(--c-fff); font-weight: 600; }
+.agenda-nav-data { width: auto; height: 32px; min-height: 32px; padding: 0 8px; font-size: 12px; }
+.agenda-dias { display: inline-flex; gap: 2px; padding: 3px; background: var(--c-1a); border: 1px solid var(--c-25); border-radius: 8px; }
+.agenda-dias button { font-family: inherit; font-size: 12px; padding: 4px 9px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--t-55); cursor: pointer; font-variant-numeric: tabular-nums; }
+.agenda-dias button:hover { color: var(--c-a3); }
+.agenda-dias button.ativo { color: var(--c-fff); border-color: var(--c-fff); background: rgba(var(--ink), 0.07); font-weight: 600; }
+.agenda-visoes { display: flex; align-items: center; gap: 2px; padding: 4px; background: var(--c-1a); border: 1px solid var(--c-25); border-radius: 9px; }
+.agenda-visao-btn { display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 7px; border: 1px solid transparent; background: transparent; color: var(--t-55); font-size: 12px; cursor: pointer; font-family: inherit; transition: all .15s ease; }
+.agenda-visao-btn:hover { color: var(--c-a3); }
+.agenda-visao-btn.ativo { border-color: var(--c-fff); background: rgba(var(--ink), 0.07); color: var(--c-fff); font-weight: 600; }
+@media (max-width: 768px) {
+  .agenda-grade-rolagem { max-height: calc(100dvh - 250px); min-height: 360px; }
+  .agenda-nav { gap: 6px; }
+  .agenda-nav-extra { flex-basis: 100%; }
+  .agenda-visoes { width: 100%; }
+  .agenda-visao-btn { flex: 1; justify-content: center; }
+  .grade-ag-borda { height: 12px; }
+}

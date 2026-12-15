@@ -115,7 +115,7 @@ export default function VendaAgendamentoModal({ agendamento: ag, podeTirarComiss
     <ModalFormulario
       tamanho="medio"
       icone={<ShoppingCart size={18} />}
-      titulo="Gerar venda"
+      titulo="Comanda"
       descricao="Confira o atendimento e escolha a forma de pagamento. O agendamento fica concluído e ligado à venda."
       onClose={onClose}
       onSalvar={registrar}
