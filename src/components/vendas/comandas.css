@@ -1,0 +1,11 @@
+/* Atalho "Comandas" (Agenda): barra de filtros, linha com lixeira. */
+.comandas-barra { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.comandas-barra .comandas-nova { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.comandas-vazio { font-size: 13px; color: var(--t-55); padding: 24px 0; text-align: center; }
+.comanda-linha-wrap { position: relative; display: flex; align-items: stretch; border-bottom: 1px solid var(--c-1a); }
+.comanda-linha-wrap:last-child { border-bottom: none; }
+.comanda-linha-wrap .comanda-linha { border-bottom: none; flex: 1; min-width: 0; }
+.comanda-linha-wrap .comanda-lixeira { align-self: center; width: 28px; height: 28px; margin-right: 10px; flex-shrink: 0; }
+@media (max-width: 560px) {
+  .comandas-barra .comandas-nova { margin-left: 0; }
+}

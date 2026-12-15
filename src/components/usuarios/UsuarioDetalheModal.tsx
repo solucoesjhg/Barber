@@ -38,7 +38,7 @@ function ResumoAcesso({ permissoes: p }: { permissoes: PermissoesUsuario }) {
       {verRelatorios && (
         <LinhaAcesso
           rotulo="Relatórios"
-          itens={relatorios.length === RELATORIOS.length ? ['Todos'] : RELATORIOS.filter(r => relatorios.includes(r.id)).map(r => r.label)}
+          itens={RELATORIOS.every(r => relatorios.includes(r.id)) ? ['Todos'] : RELATORIOS.filter(r => relatorios.includes(r.id)).map(r => r.label)}
           vazio="Nenhum relatório liberado."
         />
       )}

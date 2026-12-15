@@ -34,7 +34,8 @@ export default function Usuarios() {
       setLoading(false)
     })
     supabase.from('profissionais').select('*').order('nome')
-      .then(({ data }) => { if (data) setProfissionais(data as Profissional[]) })
+      // Excluído (arquivado com histórico) não aparece para escolher.
+      .then(({ data }) => { if (data) setProfissionais((data as Profissional[]).filter(p => !p.excluido_em)) })
   }
 
   useEffect(() => { carregar() }, [])

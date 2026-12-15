@@ -1,0 +1,18 @@
+/* Detalhamento do relatório de vendas (profissional, produto, forma). */
+.rel-detalhe { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+.rel-detalhe-tabela { display: grid; min-width: 760px; font-size: 12px; }
+.rel-detalhe-cab {
+  padding: 8px 10px; font-size: 10px; font-weight: 600; color: var(--t-44); text-transform: uppercase; letter-spacing: .08em;
+  background: var(--header-bg); border-bottom: 1px solid var(--c-22); white-space: nowrap;
+}
+.rel-detalhe-cel { padding: 8px 10px; color: var(--c-a3); border-bottom: 1px solid var(--c-1a); min-width: 0; overflow-wrap: anywhere; }
+.rel-detalhe-cel.par { background: rgba(var(--ink), .02); }
+.rel-detalhe-cel.clicavel { cursor: pointer; }
+.rel-detalhe-cab.n, .rel-detalhe-cel.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rel-detalhe-cel.total { color: var(--c-fff); font-weight: 600; border-bottom: none; border-top: 1px solid var(--c-33); }
+.rel-botao-detalhe {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; font-size: 11px; font-family: inherit; font-weight: 600;
+  border-radius: 6px; border: 1px solid var(--c-2a); background: transparent; color: var(--c-a3); cursor: pointer; white-space: nowrap;
+}
+.rel-botao-detalhe:hover { color: var(--text); border-color: var(--border-strong); }
+@media print { .rel-botao-detalhe { display: none; } }

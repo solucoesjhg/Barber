@@ -85,7 +85,11 @@ export default function VendaDetalheModal({ comandaId, onClose, onDelete, destac
     Promise.all([
       supabase.from('comandas').select('*').eq('id', comandaId).maybeSingle(),
       // custo_unitario não é legível pela API (privilégio de coluna)
-      supabase.from('itens_comanda').select('id, comanda_id, tipo, referencia_id, nome, quantidade, preco_unitario, profissional_id, profissional:profissionais(nome)').eq('comanda_id', comandaId),
+      // (custo_servico é legível; sem a migração dele, carrega sem).
+      supabase.from('itens_comanda').select('id, comanda_id, tipo, referencia_id, nome, quantidade, preco_unitario, profissional_id, custo_servico, profissional:profissionais(nome)').eq('comanda_id', comandaId)
+        .then(async res => res.error
+          ? supabase.from('itens_comanda').select('id, comanda_id, tipo, referencia_id, nome, quantidade, preco_unitario, profissional_id, profissional:profissionais(nome)').eq('comanda_id', comandaId)
+          : res),
       carregarComissoes(),
       carregarNomesUsuarios(),
       // Sem a migração de pagamento dividido a tabela não existe: segue sem.
@@ -257,6 +261,7 @@ export default function VendaDetalheModal({ comandaId, onClose, onDelete, destac
                         </p>
                         <p className="subtexto">
                           {item.quantidade}x {formatCurrency(item.preco_unitario)}{item.profissional?.nome ? ` · ${item.profissional.nome}` : ''}
+                          {Number(item.custo_servico ?? 0) > 0 ? ` · custo ${formatCurrency(Number(item.custo_servico) * item.quantidade)}` : ''}
                         </p>
                         {comissoesDoItem(item.id).map(c => (
                           <LinhaComissao key={c.id} comissao={c} podeTirar={podeTirarComissao} salvando={salvandoComissao} onTirar={() => tirarComissao([c.id])} />

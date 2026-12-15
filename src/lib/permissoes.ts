@@ -57,11 +57,12 @@ export const CARDS_DASHBOARD: { id: CardDashboardId; label: string; grupo: 'Agen
 ]
 
 // Relatórios (abas da tela Relatórios) que podem ser liberados um a um.
-// Mesma lista de public.relatorios_disponiveis() no banco.
+// Mesma lista de public.relatorios_disponiveis() no banco, sem
+// "comissoes": a aba saiu (o relatório de Vendas, com custo, taxa e o
+// resumo por profissional, substitui; a tela Comissões continua).
 export const RELATORIOS: { id: RelatorioId; label: string; ajuda: string }[] = [
-  { id: 'vendas',        label: 'Vendas',        ajuda: 'Faturamento, formas de pagamento, serviços, produtos e clientes' },
+  { id: 'vendas',        label: 'Vendas',        ajuda: 'Faturamento, formas de pagamento, profissionais (custo, taxa, comissão a pagar), serviços, produtos e clientes' },
   { id: 'caixa',         label: 'Caixa',         ajuda: 'Sessões de caixa, valores esperados e diferenças' },
-  { id: 'comissoes',     label: 'Comissões',     ajuda: 'Comissões geradas pelas vendas, por profissional' },
   { id: 'clientes',      label: 'Clientes',      ajuda: 'Novos clientes e quem mais compra' },
   { id: 'produtos',      label: 'Produtos',      ajuda: 'Mais vendidos, estoque baixo e movimentações' },
   { id: 'profissionais', label: 'Funcionários',  ajuda: 'Atendimentos, faturamento e comissão de cada profissional' },

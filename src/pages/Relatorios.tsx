@@ -1,10 +1,10 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, type ReactNode } from 'react'
 import { useLoja } from '../hooks/useLoja'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
 import {
   ShoppingCart, Wallet, Percent, Users, Package, Scissors, Calendar, AlertTriangle, Printer, Lock,
-  Receipt, TrendingUp, UserCheck,
+  Receipt, TrendingUp, UserCheck, ChevronRight, CreditCard,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { COLUNAS_PRODUTO } from '../lib/produtos'
@@ -19,6 +19,7 @@ import FiltroPeriodo from '../components/ui/FiltroPeriodo'
 import StatCard from '../components/ui/StatCard'
 import VendaDetalheModal, { PAGAMENTO_LABEL } from '../components/VendaDetalheModal'
 import VendasProfissionalModal, { type VendaDoProfissional } from '../components/relatorios/VendasProfissionalModal'
+import DetalheRelatorioModal, { type ColunaDetalhe, type LinhaDetalhe } from '../components/relatorios/DetalheRelatorioModal'
 import type { RelatorioId } from '../types'
 
 const ICONES: Record<RelatorioId, LucideIcon> = {
@@ -53,21 +54,21 @@ function Titulo({ children }: { children: string }) {
  */
 function Tabela({ colunas, linhas, vazio, total, texto = 1, aoClicar, dica }: {
   colunas: string[]
-  linhas: (string | number)[][]
+  linhas: ReactNode[][]
   vazio: string
-  total?: (string | number)[]
+  total?: ReactNode[]
   texto?: number
   aoClicar?: (indice: number) => void
   dica?: string
 }) {
   const grade = ['minmax(180px, 1fr)', texto > 1 && `repeat(${texto - 1}, minmax(110px, 1fr))`, `repeat(${colunas.length - texto}, minmax(84px, 130px))`].filter(Boolean).join(' ')
   const larguraMin = `${200 + (texto - 1) * 130 + (colunas.length - texto) * 100}px`
-  const celula = (v: string | number, j: number, destaque: boolean) => (
+  const celula = (v: ReactNode, j: number, destaque: boolean) => (
     <span key={j} className={j >= texto ? 'valor-num' : 'texto-cortado'} style={{
       color: j === 0 || destaque ? 'var(--c-fff)' : 'var(--c-a3)', fontWeight: j === 0 || destaque ? 500 : 400,
       textAlign: j >= texto ? 'right' : 'left', minWidth: 0,
     }}>
-      {j > 0 && <b className="mobile-only-label">{colunas[j]}: </b>}{v}
+      {j > 0 && colunas[j] && <b className="mobile-only-label">{colunas[j]}: </b>}{v}
     </span>
   )
   return (
@@ -143,14 +144,25 @@ export default function Relatorios() {
   const [buscaCliente, setBuscaCliente] = useState('')
   const [vendaAbertaId, setVendaAbertaId] = useState<string | null>(null)
   const [funcionarioAberto, setFuncionarioAberto] = useState<{ id: string; nome: string } | null>(null)
+  // Adiantamentos (vales) do período, para o resumo do profissional.
+  const [valesPeriodo, setValesPeriodo] = useState<{ profissional_id: string; valor: number; data: string }[]>([])
+  // Detalhamento do relatório de vendas (botão nas tabelas).
+  const [detalhe, setDetalhe] = useState<{ tipo: 'profissional' | 'produto' | 'forma'; chave: string; nome: string } | null>(null)
 
   const carregar = useCallback(async () => {
     setLoading(true)
     const inicioTS = `${inicio}T00:00:00`
     const fimTS = `${fim}T23:59:59`
 
+    // custo_servico (custo do serviço informado na venda): sem a migração
+    // dele, busca sem a coluna.
+    const colunasItens = (comCusto: boolean) => `tipo, nome, referencia_id, preco_unitario, quantidade, profissional_id${comCusto ? ', custo_servico' : ''}, profissional:profissionais(nome), comanda:comandas!inner(id, data, status, forma_pagamento, parcelas, taxa_percentual, acrescimo, total, desconto, cliente_id, cliente_nome, pagamentos:comanda_pagamentos(forma, valor))`
+    const buscarItens = (comCusto: boolean) => supabase.from('itens_comanda').select(colunasItens(comCusto))
+      .eq('comanda.status', 'fechada').gte('comanda.data', inicio).lte('comanda.data', fim)
+
     const [
       itensFiltrados,
+      { data: vales },
       { data: sessoes },
       { data: comissoes },
       { data: cli },
@@ -160,9 +172,8 @@ export default function Relatorios() {
       { data: profs },
       nomes,
     ] = await Promise.all([
-      supabase.from('itens_comanda')
-        .select('tipo, nome, referencia_id, preco_unitario, quantidade, profissional_id, profissional:profissionais(nome), comanda:comandas!inner(id, data, status, forma_pagamento, parcelas, taxa_percentual, acrescimo, total, desconto, cliente_id, cliente_nome, pagamentos:comanda_pagamentos(forma, valor))')
-        .eq('comanda.status', 'fechada').gte('comanda.data', inicio).lte('comanda.data', fim),
+      buscarItens(true).then(async r => r.error ? buscarItens(false) : r),
+      supabase.from('vales_profissional').select('profissional_id, valor, data').gte('data', inicio).lte('data', fim),
       supabase.from('sessoes_caixa').select('*').gte('aberto_em', inicioTS).lte('aberto_em', fimTS).order('aberto_em', { ascending: false }),
       supabase.from('comissoes').select('*, profissional:profissionais(nome), item:itens_comanda(nome, quantidade), comanda:comandas(id, data, cliente_nome, total, forma_pagamento, parcelas)').neq('status', 'cancelada').gte('created_at', inicioTS).lte('created_at', fimTS),
       supabase.from('clientes').select('*'),
@@ -175,13 +186,14 @@ export default function Relatorios() {
 
     // Se o filtro pela venda (comandas!inner) não for aceito, busca sem ele
     // e filtra aqui — o relatório nunca fica vazio por causa disso.
-    let itens = itensFiltrados.data
+    let itens = itensFiltrados.data as unknown[] | null
     if (itensFiltrados.error) {
       const r = await supabase.from('itens_comanda')
         .select('tipo, nome, referencia_id, preco_unitario, quantidade, profissional_id, profissional:profissionais(nome), comanda:comandas(id, data, status, forma_pagamento, parcelas, taxa_percentual, acrescimo, cliente_id, cliente_nome)')
-      itens = r.data as typeof itens
+      itens = r.data as unknown[] | null
     }
-    setItensVenda((itens ?? []).filter((i: any) => i.comanda?.status === 'fechada' && i.comanda?.data >= inicio && i.comanda?.data <= fim))
+    setValesPeriodo(((vales ?? []) as { profissional_id: string; valor: number; data: string }[]))
+    setItensVenda(((itens ?? []) as any[]).filter((i: any) => i.comanda?.status === 'fechada' && i.comanda?.data >= inicio && i.comanda?.data <= fim))
     setSessoesCaixa((sessoes ?? []) as any[])
     setComissoesPeriodo((comissoes ?? []) as any[])
     setClientes((cli ?? []) as any[])
@@ -218,24 +230,31 @@ export default function Relatorios() {
   const nomeForma = (f: string) => PAGAMENTO_LABEL[f] ?? f
 
   // ── Agregações de vendas ──────────────────────────────────
-  const comandaMap = new Map<string, { total: number; taxa: number; forma_pagamento: string; cliente_nome: string; pagamentos: { forma: string; valor: number }[] }>()
+  const comandaMap = new Map<string, { id: string; data: string; total: number; taxa: number; forma_pagamento: string; cliente_nome: string; pagamentos: { forma: string; valor: number }[] }>()
   const porServico: Record<string, LinhaVal> = {}
   const porProduto: Record<string, LinhaVal> = {}
   // Por profissional: faturamento dos itens dele e atendimentos = vendas distintas em que atendeu.
-  const porProfissional: Record<string, { nome: string; total: number; vendas: Set<string>; servicos: number }> = {}
-  itensVendaFiltrados.forEach((i: any) => {
-    // Com desconto na venda, cada item vale proporcionalmente menos.
+  const porProfissional: Record<string, { nome: string; total: number; vendas: Set<string>; servicos: number; custo: number; taxa: number }> = {}
+  // Valor de cada item na venda (com desconto, vale proporcionalmente
+  // menos), a taxa da maquininha da parte dele e o custo do serviço.
+  const valoresItem = (i: any) => {
     const totalVenda = Number(i.comanda?.total ?? 0)
     const descontoVenda = Number(i.comanda?.desconto ?? 0)
     const fator = descontoVenda > 0 && totalVenda + descontoVenda > 0 ? totalVenda / (totalVenda + descontoVenda) : 1
-    const valor = i.preco_unitario * i.quantidade * fator
+    const valor = Number(i.preco_unitario) * i.quantidade * fator
+    // Taxa repassada ao cliente não custa nada para a loja.
+    const taxa = Number(i.comanda?.acrescimo ?? 0) > 0 ? 0 : valor * Number(i.comanda?.taxa_percentual ?? 0) / 100
+    const custo = Number(i.custo_servico ?? 0) * i.quantidade
+    return { valor, taxa, custo }
+  }
+  itensVendaFiltrados.forEach((i: any) => {
+    const { valor, taxa, custo } = valoresItem(i)
     const cId = i.comanda?.id
     if (cId) {
-      const ex = comandaMap.get(cId) ?? { total: 0, taxa: 0, forma_pagamento: i.comanda.forma_pagamento ?? '—', cliente_nome: i.comanda.cliente_nome ?? 'Balcão', pagamentos: i.comanda.pagamentos ?? [] }
+      const ex = comandaMap.get(cId) ?? { id: cId, data: i.comanda.data, total: 0, taxa: 0, forma_pagamento: i.comanda.forma_pagamento ?? '—', cliente_nome: i.comanda.cliente_nome ?? 'Balcão', pagamentos: i.comanda.pagamentos ?? [] }
       ex.total += valor
       // Taxa da maquininha proporcional ao item (com filtro de profissional, só a parte dele).
-      // Taxa repassada ao cliente não custa nada para a loja.
-      if (!(Number(i.comanda.acrescimo ?? 0) > 0)) ex.taxa += valor * Number(i.comanda.taxa_percentual ?? 0) / 100
+      ex.taxa += taxa
       comandaMap.set(cId, ex)
     }
     const alvo = i.tipo === 'servico' ? porServico : porProduto
@@ -244,8 +263,10 @@ export default function Relatorios() {
     alvo[i.nome].qtd += i.quantidade
     if (i.profissional_id) {
       const chave = i.profissional_id as string
-      if (!porProfissional[chave]) porProfissional[chave] = { nome: i.profissional?.nome ?? '—', total: 0, vendas: new Set(), servicos: 0 }
+      if (!porProfissional[chave]) porProfissional[chave] = { nome: i.profissional?.nome ?? '—', total: 0, vendas: new Set(), servicos: 0, custo: 0, taxa: 0 }
       porProfissional[chave].total += valor
+      porProfissional[chave].custo += custo
+      porProfissional[chave].taxa += taxa
       if (cId) porProfissional[chave].vendas.add(cId)
       if (i.tipo === 'servico') porProfissional[chave].servicos += i.quantidade
     }
@@ -280,24 +301,6 @@ export default function Relatorios() {
   const totalInformado = sessoesCaixa.reduce((s, x) => s + Number(x.valor_informado ?? 0), 0)
   const totalEntradasCaixa = sessoesCaixa.reduce((s, x) => s + (x.saldo_esperado != null ? (x.saldo_esperado - x.valor_inicial) : 0), 0)
   const totalDiferencas = sessoesCaixa.reduce((s, x) => s + (x.diferenca ?? 0), 0)
-
-  // ── Comissões (só as que valem: tiradas da venda não entram) ─
-  const comissaoPorPessoa: Record<string, { nome: string; vendas: Set<string>; base: number; comissao: number }> = {}
-  comissoesFiltradas.forEach((c: any) => {
-    const chave = c.profissional_id ? `p:${c.profissional_id}` : `u:${c.usuario_id}`
-    const nome = c.profissional?.nome ?? (c.usuario_id ? `${nomesUsuarios[c.usuario_id] ?? 'Usuário'} (venda)` : '—')
-    if (!comissaoPorPessoa[chave]) comissaoPorPessoa[chave] = { nome, vendas: new Set(), base: 0, comissao: 0 }
-    comissaoPorPessoa[chave].base += Number(c.valor_base)
-    comissaoPorPessoa[chave].comissao += Number(c.valor_comissao)
-    if (c.comanda_id) comissaoPorPessoa[chave].vendas.add(c.comanda_id)
-  })
-  const linhasComissao = Object.values(comissaoPorPessoa).sort((a, b) => b.comissao - a.comissao)
-  const totalComissoes = linhasComissao.reduce((s, c) => s + c.comissao, 0)
-  const totalBaseComissoes = linhasComissao.reduce((s, c) => s + c.base, 0)
-  const vendasComComissao = new Set(comissoesFiltradas.map((c: any) => c.comanda_id).filter(Boolean)).size
-  // Uma linha por comissão, da mais recente para a mais antiga.
-  const comissoesDetalhadas = [...comissoesFiltradas].sort((a: any, b: any) => String(b.created_at).localeCompare(String(a.created_at)))
-  const nomeQuem = (c: any) => c.profissional?.nome ?? (c.usuario_id ? `${nomesUsuarios[c.usuario_id] ?? 'Usuário'} (venda)` : '—')
 
   // ── Clientes ─────────────────────────────────────────────
   const novosClientes = clientes.filter(c => c.created_at.slice(0, 10) >= inicio && c.created_at.slice(0, 10) <= fim).length
@@ -370,7 +373,144 @@ export default function Relatorios() {
   })
   const linhasAgenda = Object.values(agendaPorProf).sort((a, b) => b.total - a.total)
 
-  const mostraFiltroProf = !restrito && (aba === 'vendas' || aba === 'comissoes' || aba === 'profissionais' || aba === 'agenda')
+  // ── Detalhamento do relatório de vendas ────────────────────
+  // Resumo de cada venda ("Corte, Pomada ×2"), com todos os itens dela.
+  const resumoDaComanda = new Map<string, string>()
+  itensVenda.forEach((i: any) => {
+    const id = i.comanda?.id
+    if (!id) return
+    const txt = i.quantidade > 1 ? `${i.nome} ×${i.quantidade}` : i.nome
+    resumoDaComanda.set(id, [resumoDaComanda.get(id), txt].filter(Boolean).join(', '))
+  })
+  const porData = (a: any, b: any) => String(a.comanda?.data ?? a.data).localeCompare(String(b.comanda?.data ?? b.data))
+  const moeda = (v: number) => formatCurrency(v)
+  const ehCartao = (f: string) => f === 'credito' || f === 'debito'
+
+  function montarDetalhe(d: NonNullable<typeof detalhe>): {
+    icone: ReactNode; resumo: { rotulo: string; valor: string; destaque?: boolean }[]
+    colunas: ColunaDetalhe[]; linhas: LinhaDetalhe[]; total?: string[]; vazio: string
+  } {
+    if (d.tipo === 'profissional') {
+      const itens = itensVendaFiltrados.filter((i: any) => i.profissional_id === d.chave).sort(porData)
+      let fat = 0, taxa = 0, custo = 0
+      const linhas = itens.map((i: any) => {
+        const v = valoresItem(i)
+        fat += v.valor; taxa += v.taxa; custo += v.custo
+        return {
+          comandaId: i.comanda?.id,
+          celulas: [
+            formatDate(i.comanda?.data), i.comanda?.cliente_nome || 'Balcão', resumoDaComanda.get(i.comanda?.id) ?? '',
+            i.quantidade > 1 ? `${i.nome} ×${i.quantidade}` : i.nome,
+            moeda(Number(i.preco_unitario)), moeda(v.valor), v.taxa > 0 ? moeda(v.taxa) : '—', v.custo > 0 ? moeda(v.custo) : '—',
+          ],
+        }
+      })
+      const comissao = comissoesFiltradas.filter((c: any) => c.profissional_id === d.chave).reduce((s: number, c: any) => s + Number(c.valor_comissao), 0)
+      const adiantamento = valesPeriodo.filter(v => v.profissional_id === d.chave).reduce((s, v) => s + Number(v.valor), 0)
+      return {
+        icone: <Scissors size={18} />,
+        resumo: [
+          { rotulo: 'Atendimentos', valor: String(new Set(itens.map((i: any) => i.comanda?.id)).size) },
+          { rotulo: 'Faturamento', valor: moeda(fat) },
+          { rotulo: 'Taxa da máquina', valor: moeda(taxa) },
+          { rotulo: 'Custo', valor: moeda(custo) },
+          { rotulo: 'Comissão no período', valor: moeda(comissao) },
+          { rotulo: 'Adiantamentos (vales)', valor: moeda(adiantamento) },
+          { rotulo: 'Total a pagar', valor: moeda(comissao - adiantamento), destaque: true },
+        ],
+        colunas: [
+          { titulo: 'Data' }, { titulo: 'Cliente' }, { titulo: 'Comanda' }, { titulo: 'Serviço' },
+          { titulo: 'Valor unit.', numero: true }, { titulo: 'Valor cobrado', numero: true },
+          { titulo: 'Taxa máquina', numero: true }, { titulo: 'Custo', numero: true },
+        ],
+        linhas,
+        total: ['Total', '', '', '', '', moeda(fat), moeda(taxa), moeda(custo)],
+        vazio: 'Nenhum atendimento no período.',
+      }
+    }
+    if (d.tipo === 'produto') {
+      const itens = itensVendaFiltrados.filter((i: any) => i.tipo === 'produto' && i.nome === d.chave).sort(porData)
+      let qtd = 0, fat = 0, taxa = 0
+      const linhas = itens.map((i: any) => {
+        const v = valoresItem(i)
+        qtd += i.quantidade; fat += v.valor; taxa += v.taxa
+        return {
+          comandaId: i.comanda?.id,
+          celulas: [
+            formatDate(i.comanda?.data), i.comanda?.cliente_nome || 'Balcão', resumoDaComanda.get(i.comanda?.id) ?? '',
+            i.profissional?.nome ?? '—', String(i.quantidade), moeda(Number(i.preco_unitario)), moeda(v.valor), v.taxa > 0 ? moeda(v.taxa) : '—',
+          ],
+        }
+      })
+      return {
+        icone: <Package size={18} />,
+        resumo: [
+          { rotulo: 'Vendidos (un.)', valor: String(qtd) },
+          { rotulo: 'Total', valor: moeda(fat) },
+          { rotulo: 'Taxa da máquina', valor: moeda(taxa) },
+          { rotulo: 'Líquido', valor: moeda(fat - taxa), destaque: true },
+        ],
+        colunas: [
+          { titulo: 'Data' }, { titulo: 'Cliente' }, { titulo: 'Comanda' }, { titulo: 'Profissional' },
+          { titulo: 'Qtd', numero: true }, { titulo: 'Valor unit.', numero: true },
+          { titulo: 'Valor cobrado', numero: true }, { titulo: 'Taxa máquina', numero: true },
+        ],
+        linhas,
+        total: ['Total', '', '', '', String(qtd), '', moeda(fat), moeda(taxa)],
+        vazio: 'Nenhuma venda deste produto no período.',
+      }
+    }
+    // Forma de pagamento: a parte de cada venda paga nessa forma. Venda
+    // dividida: a taxa fica só com a parte no cartão.
+    const vendas = [...comandaMap.values()].sort(porData)
+    let fat = 0, taxa = 0, n = 0
+    const linhas: LinhaDetalhe[] = []
+    vendas.forEach(c => {
+      const partes = c.pagamentos.length > 1
+        ? c.pagamentos.map(pg => ({ forma: pg.forma, peso: Number(pg.valor) }))
+        : [{ forma: c.forma_pagamento, peso: 1 }]
+      const parte = partes.filter(pt => pt.forma === d.chave)
+      if (parte.length === 0) return
+      const somaPesos = partes.reduce((s, pt) => s + pt.peso, 0) || 1
+      const pesoCartao = partes.filter(pt => ehCartao(pt.forma)).reduce((s, pt) => s + pt.peso, 0)
+      const peso = parte.reduce((s, pt) => s + pt.peso, 0)
+      const valor = c.total * peso / somaPesos
+      const tx = partes.length > 1 ? (ehCartao(d.chave) && pesoCartao > 0 ? c.taxa * peso / pesoCartao : 0) : c.taxa
+      fat += valor; taxa += tx; n += 1
+      linhas.push({
+        comandaId: c.id,
+        celulas: [
+          formatDate(c.data), c.cliente_nome || 'Balcão', resumoDaComanda.get(c.id) ?? '',
+          partes.length > 1 ? partes.map(pt => nomeForma(pt.forma)).join(' + ') : nomeForma(c.forma_pagamento),
+          moeda(valor), tx > 0 ? moeda(tx) : '—',
+        ],
+      })
+    })
+    return {
+      icone: <CreditCard size={18} />,
+      resumo: [
+        { rotulo: 'Vendas', valor: String(n) },
+        { rotulo: 'Total', valor: moeda(fat) },
+        { rotulo: 'Taxa da máquina', valor: moeda(taxa) },
+        { rotulo: 'Líquido', valor: moeda(fat - taxa), destaque: true },
+      ],
+      colunas: [
+        { titulo: 'Data' }, { titulo: 'Cliente' }, { titulo: 'Comanda' }, { titulo: 'Pagamento' },
+        { titulo: 'Valor', numero: true }, { titulo: 'Taxa máquina', numero: true },
+      ],
+      linhas,
+      total: ['Total', '', '', '', moeda(fat), moeda(taxa)],
+      vazio: 'Nenhuma venda nessa forma de pagamento no período.',
+    }
+  }
+
+  const botaoDetalhe = (rotulo: string, abrir: () => void) => (
+    <button type="button" className="rel-botao-detalhe" onClick={e => { e.stopPropagation(); abrir() }}>
+      {rotulo} <ChevronRight size={11} />
+    </button>
+  )
+
+  const mostraFiltroProf = !restrito && (aba === 'vendas' || aba === 'profissionais' || aba === 'agenda')
   const tituloAba = useMemo(() => RELATORIOS.find(r => r.id === aba)?.label ?? '', [aba])
 
   if (abas.length === 0) {
@@ -461,8 +601,8 @@ export default function Relatorios() {
           <motion.div id="area-impressao" key={aba} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
 
             {aba === 'vendas' && (() => {
-              const formas = ordenar(porFormaPagamento)
-              const profs = Object.values(porProfissional).sort((a, b) => b.total - a.total)
+              const formas = Object.entries(porFormaPagamento).map(([id, l]) => ({ id, ...l })).sort((a, b) => b.total - a.total)
+              const profs = Object.entries(porProfissional).map(([id, p]) => ({ id, ...p })).sort((a, b) => b.total - a.total)
               const servs = ordenar(porServico)
               const prods = ordenar(porProduto)
               const clis = ordenar(porCliente)
@@ -476,21 +616,29 @@ export default function Relatorios() {
                     <StatCard rotulo="Serviços / Produtos" icone={Scissors} valor={`${soma(servs).qtd} / ${soma(prods).qtd}`} sub={`${formatCurrency(soma(servs).total)} · ${formatCurrency(soma(prods).total)}`} />
                   </div>
                   <Titulo>Por forma de pagamento</Titulo>
-                  <Tabela colunas={['Forma', 'Vendas', 'Total']} vazio="Sem vendas no período."
-                    linhas={formas.map(f => [f.nome, f.qtd, formatCurrency(f.total)])}
-                    total={['Total', soma(formas).qtd, formatCurrency(soma(formas).total)]} />
+                  <Tabela colunas={['Forma', 'Vendas', 'Total', '']} vazio="Sem vendas no período."
+                    linhas={formas.map(f => [f.nome, f.qtd, formatCurrency(f.total), botaoDetalhe('Detalhar', () => setDetalhe({ tipo: 'forma', chave: f.id, nome: f.nome }))])}
+                    total={['Total', soma(formas).qtd, formatCurrency(soma(formas).total), '']}
+                    aoClicar={i => setDetalhe({ tipo: 'forma', chave: formas[i].id, nome: formas[i].nome })}
+                    dica="Ver as vendas nessa forma de pagamento" />
                   <Titulo>Por profissional</Titulo>
-                  <Tabela colunas={['Profissional', 'Atendimentos', 'Faturamento']} vazio="Sem vendas no período."
-                    linhas={profs.map(p => [p.nome, p.vendas.size, formatCurrency(p.total)])}
-                    total={['Total', profs.reduce((s, p) => s + p.vendas.size, 0), formatCurrency(profs.reduce((s, p) => s + p.total, 0))]} />
+                  <Tabela colunas={['Profissional', 'Atendimentos', 'Faturamento', 'Custo', 'Taxa da máquina', '']} vazio="Sem vendas no período."
+                    linhas={profs.map(p => [p.nome, p.vendas.size, formatCurrency(p.total), formatCurrency(p.custo), formatCurrency(p.taxa),
+                      botaoDetalhe('Resumo', () => setDetalhe({ tipo: 'profissional', chave: p.id, nome: p.nome }))])}
+                    total={['Total', profs.reduce((s, p) => s + p.vendas.size, 0), formatCurrency(profs.reduce((s, p) => s + p.total, 0)),
+                      formatCurrency(profs.reduce((s, p) => s + p.custo, 0)), formatCurrency(profs.reduce((s, p) => s + p.taxa, 0)), '']}
+                    aoClicar={i => setDetalhe({ tipo: 'profissional', chave: profs[i].id, nome: profs[i].nome })}
+                    dica="Resumo do profissional: comissão, adiantamentos e atendimentos" />
                   <Titulo>Serviços</Titulo>
                   <Tabela colunas={['Serviço', 'Qtd', 'Total']} vazio="Sem serviços no período."
                     linhas={servs.map(f => [f.nome, f.qtd, formatCurrency(f.total)])}
                     total={['Total', soma(servs).qtd, formatCurrency(soma(servs).total)]} />
                   <Titulo>Produtos</Titulo>
-                  <Tabela colunas={['Produto', 'Qtd', 'Total']} vazio="Sem produtos no período."
-                    linhas={prods.map(f => [f.nome, f.qtd, formatCurrency(f.total)])}
-                    total={['Total', soma(prods).qtd, formatCurrency(soma(prods).total)]} />
+                  <Tabela colunas={['Produto', 'Qtd', 'Total', '']} vazio="Sem produtos no período."
+                    linhas={prods.map(f => [f.nome, f.qtd, formatCurrency(f.total), botaoDetalhe('Detalhar', () => setDetalhe({ tipo: 'produto', chave: f.nome, nome: f.nome }))])}
+                    total={['Total', soma(prods).qtd, formatCurrency(soma(prods).total), '']}
+                    aoClicar={i => setDetalhe({ tipo: 'produto', chave: prods[i].nome, nome: prods[i].nome })}
+                    dica="Ver as vendas deste produto" />
                   <Titulo>Top 15 clientes</Titulo>
                   <Tabela colunas={['Cliente', 'Compras', 'Total gasto']} vazio="Sem vendas no período."
                     linhas={clis.slice(0, 15).map(f => [f.nome, f.qtd, formatCurrency(f.total)])}
@@ -524,41 +672,6 @@ export default function Relatorios() {
                     s.status === 'aberto' ? 'Aberto' : /automaticamente/i.test(s.observacao_fechamento ?? '') ? 'Fechado (auto)' : 'Fechado',
                   ])}
                   total={['Total', `${sessoesCaixa.length} sessões`, formatCurrency(totalInicial), formatCurrency(totalEsperado), formatCurrency(totalInformado), formatCurrency(totalDiferencas), '']}
-                />
-              </>
-            )}
-
-            {aba === 'comissoes' && (
-              <>
-                <div className="stat-grid-auto">
-                  <StatCard rotulo="Comissões" icone={Percent} valor={formatCurrency(totalComissoes)} />
-                  <StatCard rotulo="Vendas com comissão" icone={Receipt} valor={String(vendasComComissao)} />
-                  <StatCard rotulo="Base de cálculo" icone={Wallet} valor={formatCurrency(totalBaseComissoes)} />
-                </div>
-                <Tabela
-                  colunas={['Quem', 'Vendas', 'Base', 'Comissão']}
-                  vazio="Nenhuma comissão no período."
-                  linhas={linhasComissao.map(c => [c.nome, c.vendas.size, formatCurrency(c.base), formatCurrency(c.comissao)])}
-                  total={['Total', vendasComComissao, formatCurrency(totalBaseComissoes), formatCurrency(totalComissoes)]}
-                />
-                <Titulo>Comissões detalhadas</Titulo>
-                <Tabela
-                  colunas={['Venda', 'Data', 'Item', 'Quem', 'Taxa', 'Base', '%', 'Comissão']}
-                  texto={4}
-                  vazio="Nenhuma comissão no período."
-                  linhas={comissoesDetalhadas.map((c: any) => [
-                    c.comanda ? c.comanda.cliente_nome || 'Balcão' : '—',
-                    formatDate(c.comanda?.data ?? c.created_at),
-                    c.item ? (Number(c.item.quantidade) > 1 ? `${c.item.nome} ×${Number(c.item.quantidade)}` : c.item.nome) : 'Total da venda',
-                    nomeQuem(c),
-                    Number(c.taxa_valor ?? 0) > 0 ? `−${formatCurrency(Number(c.taxa_valor))}` : '—',
-                    formatCurrency(Number(c.valor_base)),
-                    `${Number(c.percentual)}%`,
-                    formatCurrency(Number(c.valor_comissao)),
-                  ])}
-                  total={[`${comissoesDetalhadas.length} comissões`, '', '', '', `−${formatCurrency(comissoesDetalhadas.reduce((s: number, c: any) => s + Number(c.taxa_valor ?? 0), 0))}`, formatCurrency(totalBaseComissoes), '', formatCurrency(totalComissoes)]}
-                  aoClicar={i => { const id = comissoesDetalhadas[i].comanda_id; if (id) setVendaAbertaId(id) }}
-                  dica="Ver a venda desta comissão"
                 />
               </>
             )}
@@ -660,6 +773,22 @@ export default function Relatorios() {
             onClose={() => setFuncionarioAberto(null)}
           />
         )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {detalhe && (() => {
+          const d = montarDetalhe(detalhe)
+          return (
+            <DetalheRelatorioModal
+              icone={d.icone}
+              titulo={detalhe.tipo === 'profissional' ? `Resumo · ${detalhe.nome}` : detalhe.nome}
+              subtitulo={`${detalhe.tipo === 'produto' ? 'Produto · ' : detalhe.tipo === 'forma' ? 'Forma de pagamento · ' : ''}${rotuloIntervalo(periodo)}`}
+              resumo={d.resumo} colunas={d.colunas} linhas={d.linhas} total={d.total} vazio={d.vazio}
+              onAbrirVenda={setVendaAbertaId}
+              onClose={() => setDetalhe(null)}
+            />
+          )
+        })()}
       </AnimatePresence>
 
       <AnimatePresence>
