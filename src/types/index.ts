@@ -20,6 +20,8 @@ export interface Profissional {
   email?: string
   documento?: string
   valor_fixo?: number
+  /** Excluído com histórico: fica guardado (relatórios), fora das listas. */
+  excluido_em?: string | null
   created_at: string
 }
 
@@ -101,6 +103,8 @@ export interface ItemComanda {
   profissional_id?: string
   /** Só na tela: serviço com valor decidido na venda (precisa informar). */
   preco_na_venda?: boolean
+  /** Custo do serviço por unidade, informado na venda (ex.: material). */
+  custo_servico?: number | null
 }
 
 export interface Comanda {

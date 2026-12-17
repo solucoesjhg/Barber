@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Plus, Scissors, Percent, Pencil, Power } from 'lucide-react'
+import { Plus, Scissors, Percent, Pencil, Power, Trash2 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { formatCurrency, formatDate, initials } from '../lib/utils'
 import { usePermissoes } from '../hooks/usePermissoes'
@@ -14,12 +14,13 @@ const FORM_INICIAL = { nome: '', especialidade: '', comissao_percentual: '50', t
 type ServicoDoProfissional = { id: string; nome: string; ativo: boolean }
 
 /** Card do profissional: dados do cadastro e os serviços que ele faz. */
-function ProfissionalDetalhe({ profissional: p, podeEditar, onClose, onEditar, onAlternarAtivo }: {
+function ProfissionalDetalhe({ profissional: p, podeEditar, onClose, onEditar, onAlternarAtivo, onExcluir }: {
   profissional: Profissional
   podeEditar: boolean
   onClose: () => void
   onEditar: () => void
   onAlternarAtivo: () => void
+  onExcluir: () => void
 }) {
   const [servicos, setServicos] = useState<ServicoDoProfissional[] | null>(null)
 
@@ -44,6 +45,7 @@ function ProfissionalDetalhe({ profissional: p, podeEditar, onClose, onEditar, o
       onClose={onClose}
       acoes={podeEditar ? (
         <>
+          <button className="btn btn-secondary" onClick={onExcluir}><Trash2 size={13} /> Excluir</button>
           <button className="btn btn-secondary" onClick={onAlternarAtivo}><Power size={13} /> {p.ativo ? 'Desativar' : 'Ativar'}</button>
           <button className="btn btn-primary" onClick={onEditar}><Pencil size={13} /> Editar</button>
         </>
@@ -89,7 +91,8 @@ export default function Profissionais() {
 
   useEffect(() => {
     supabase.from('profissionais').select('*').order('nome')
-      .then(({ data }) => { setProfissionais((data ?? []) as Profissional[]); setLoading(false) })
+      // Excluído com histórico fica guardado (relatórios), fora da lista.
+      .then(({ data }) => { setProfissionais(((data ?? []) as Profissional[]).filter(p => !p.excluido_em)); setLoading(false) })
   }, [])
 
   const profissionalAberto = abertoId ? profissionais.find(p => p.id === abertoId) ?? null : null
@@ -147,6 +150,22 @@ export default function Profissionais() {
   async function toggleAtivo(id: string, ativo: boolean) {
     setProfissionais(prev => prev.map(p => p.id === id ? { ...p, ativo: !ativo } : p))
     await supabase.from('profissionais').update({ ativo: !ativo }).eq('id', id)
+  }
+
+  // Sem histórico apaga de vez; com vendas/comissões/agenda/vales, o banco
+  // arquiva (some daqui e das escolhas, e os relatórios antigos ficam).
+  async function excluir(p: Profissional) {
+    if (!window.confirm(`Excluir ${p.nome}?\n\nEle sai da lista de profissionais e das escolhas na agenda e nas vendas. As vendas, comissões e vales que já tem continuam nos relatórios.`)) return
+    const { data, error: err } = await supabase.rpc('excluir_profissional', { p_profissional_id: p.id })
+    if (err) {
+      window.alert(/could not find the function/i.test(err.message) || err.code === 'PGRST202'
+        ? 'A exclusão de profissional ainda não está ativa no banco de dados (migração 20261215000001).'
+        : err.message)
+      return
+    }
+    setAbertoId(null)
+    setProfissionais(prev => prev.filter(x => x.id !== p.id))
+    if (data === 'arquivado') window.alert(`${p.nome} foi excluído. O histórico dele (vendas, comissões e agenda) continua nos relatórios.`)
   }
 
   return (
@@ -225,6 +244,15 @@ export default function Profissionais() {
                   >
                     <Power size={12} />
                   </button>
+                  <button
+                    className="btn btn-icon"
+                    title="Excluir"
+                    aria-label={`Excluir ${p.nome}`}
+                    onClick={e => { e.stopPropagation(); excluir(p) }}
+                    style={{ width: '28px', height: '28px' }}
+                  >
+                    <Trash2 size={12} />
+                  </button>
                 </div>
               )}
             </div>
@@ -248,6 +276,7 @@ export default function Profissionais() {
             onClose={() => setAbertoId(null)}
             onEditar={() => { setAbertoId(null); abrirEdicao(profissionalAberto) }}
             onAlternarAtivo={() => toggleAtivo(profissionalAberto.id, profissionalAberto.ativo)}
+            onExcluir={() => excluir(profissionalAberto)}
           />
         )}
       </AnimatePresence>

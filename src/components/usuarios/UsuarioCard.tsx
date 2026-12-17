@@ -83,7 +83,7 @@ export default function UsuarioCard({ usuario, aberto, onToggle, papeis, profiss
   // Tela inicial: quem configura as permissões do usuário, ou ele mesmo.
   const telaInicialEditavel = podeEditar && !!permissoes && (!!permissoes.pode_configurar || usuario.usuario_id === user?.id)
   // Só as telas que o usuário pode ver (com o rascunho atual das permissões).
-  const opcoesTelaInicial = TELAS.filter(t => permissoes?.acesso_total || rascunho?.telas[t.id]?.ver)
+  const opcoesTelaInicial = TELAS.filter(t => !t.semTela && (permissoes?.acesso_total || rascunho?.telas[t.id]?.ver))
   // Admin tem acesso total; trocar o papel apaga as personalizações,
   // então a tabela só fica editável com o papel atual.
   const permEditavel = podeEditar && !!permissoes?.pode_configurar && !permissoes.acesso_total && !papelMudou

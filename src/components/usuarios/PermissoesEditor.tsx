@@ -237,7 +237,7 @@ export default function PermissoesEditor({ permissoes, rascunho, onChange, edita
                       {relatoriosEditavel && (
                         <Caixa
                           label="Liberar todos os relatórios"
-                          checked={rascunho.relatorios.length === RELATORIOS.length}
+                          checked={RELATORIOS.every(r => rascunho.relatorios.includes(r.id))}
                           onChange={v => onChange({ ...rascunho, relatorios: v ? RELATORIOS.map(r => r.id) : [] })}
                         />
                       )}

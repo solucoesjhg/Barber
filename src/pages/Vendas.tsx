@@ -91,10 +91,13 @@ export default function Vendas() {
   useEffect(() => { carregarVendas() }, [carregarVendas])
 
   const carregarAbertas = useCallback(() => {
-    supabase.from('comandas')
-      .select('*, itens_abertos:itens_comanda(id, tipo, referencia_id, nome, quantidade, preco_unitario, profissional_id)')
+    const buscar = (colunas: string) => supabase.from('comandas')
+      .select(`*, itens_abertos:itens_comanda(${colunas})`)
       .eq('status', 'aberta').order('created_at')
-      .then(({ data }) => { setAbertas((data ?? []) as ComandaAberta[]); setAbertasCarregadas(true) })
+    // Banco sem a migração do custo do serviço: carrega sem ele.
+    buscar('id, tipo, referencia_id, nome, quantidade, preco_unitario, profissional_id, custo_servico')
+      .then(async res => res.error ? buscar('id, tipo, referencia_id, nome, quantidade, preco_unitario, profissional_id') : res)
+      .then(({ data }) => { setAbertas((data ?? []) as unknown as ComandaAberta[]); setAbertasCarregadas(true) })
   }, [])
   useEffect(() => { carregarAbertas() }, [carregarAbertas])
   useEffect(() => { carregarNomesUsuarios().then(setNomesUsuarios) }, [])
@@ -225,6 +228,17 @@ export default function Vendas() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, abertasCarregadas, abertas, servicos])
 
+  // "Nova comanda" do atalho de Comandas (/vendas?nova=1): abre a comanda
+  // vazia; dá para salvar só com o cliente e incluir os itens depois.
+  useEffect(() => {
+    if (searchParams.get('nova') !== '1') return
+    setSearchParams({}, { replace: true })
+    if (!podeVender) { setError('Seu usuário não tem permissão para registrar vendas.'); return }
+    limparVenda()
+    setModo('nova')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, podeVender])
+
   const servicosFiltrados = useMemo(() =>
     servicos.filter(s => s.nome.toLowerCase().includes(search.toLowerCase())),
     [servicos, search]
@@ -335,6 +349,12 @@ export default function Vendas() {
     setCart(prev => prev.map(i => i.id === id ? { ...i, preco_unitario: valor } : i))
   }
 
+  // Custo do serviço (ex.: material da tatuagem), informado na hora.
+  function mudarCustoItem(id: string, texto: string) {
+    const valor = texto.trim() === '' ? null : Math.max(0, Number(texto.replace(',', '.')) || 0)
+    setCart(prev => prev.map(i => i.id === id ? { ...i, custo_servico: valor } : i))
+  }
+
   function mudarProfissionalItem(id: string, profId: string) {
     setCart(prev => prev.map(i => i.id === id ? { ...i, profissional_id: profId || undefined } : i))
   }
@@ -398,6 +418,7 @@ export default function Vendas() {
     setCart(venda.itens.map(i => ({
       id: uid(), tipo: i.tipo, referencia_id: i.referencia_id, nome: i.nome,
       quantidade: i.quantidade, preco_unitario: Number(i.preco_unitario), profissional_id: i.profissional_id ?? undefined,
+      custo_servico: i.custo_servico != null ? Number(i.custo_servico) : null,
     })))
     setClienteNome(venda.comanda.cliente_nome && venda.comanda.cliente_nome !== 'Balcão' ? venda.comanda.cliente_nome : '')
     setClienteId(venda.comanda.cliente_id ?? null)
@@ -426,6 +447,7 @@ export default function Vendas() {
     quantidade: i.quantidade,
     preco_unitario: i.preco_unitario,
     profissional_id: i.profissional_id ?? null,
+    ...(i.tipo === 'servico' && i.custo_servico ? { custo_servico: i.custo_servico } : {}),
   }))
 
   // Uma forma só vai nos parâmetros antigos (funciona mesmo com o banco
@@ -519,7 +541,7 @@ export default function Vendas() {
   // Comanda aberta: guarda os itens sem pagamento (sem caixa, estoque nem
   // comissão) para fechar depois.
   async function salvarComanda() {
-    if (saving || cart.length === 0) return
+    if (saving || !podeSalvarComanda) return
     setSaving(true); setError('')
     const { error: err } = await supabase.rpc('salvar_comanda', {
       p_comanda_id: comandaAbertaId,
@@ -536,6 +558,9 @@ export default function Vendas() {
     concluir(comandaAbertaId ? 'Comanda atualizada!' : 'Comanda aberta salva!')
   }
 
+  // Comanda pode ficar aberta sem itens (só com o cliente).
+  const podeSalvarComanda = cart.length > 0 || clienteNome.trim().length > 0 || !!comandaAbertaId
+
   function continuarComanda(c: ComandaAberta) {
     limparVenda()
     setComandaAbertaId(c.id)
@@ -546,18 +571,29 @@ export default function Vendas() {
       return {
         id: uid(), tipo: i.tipo, referencia_id: i.referencia_id, nome: i.nome, quantidade: i.quantidade,
         preco_unitario: Number(i.preco_unitario), profissional_id: i.profissional_id ?? undefined,
-        preco_na_venda: !!serv?.preco_na_venda,
+        preco_na_venda: !!serv?.preco_na_venda, custo_servico: i.custo_servico != null ? Number(i.custo_servico) : null,
       }
     }))
     if (c.agendamento_id) setOrigemAgenda({ id: c.agendamento_id, descricao: 'atendimento da comanda', clienteId: c.cliente_id ?? null })
     setModo('nova')
   }
 
-  async function excluirComanda(c: ComandaAberta) {
+  async function excluirComanda(c: { id: string; cliente_nome?: string | null }) {
     if (!window.confirm(`Excluir a comanda aberta de ${c.cliente_nome || 'Balcão'}? Os itens dela são descartados.`)) return
     const { error: err } = await supabase.rpc('excluir_comanda_aberta', { p_comanda_id: c.id })
     if (err) { window.alert(err.message); return }
     carregarAbertas()
+  }
+
+  // Excluir a comanda que está aberta na tela (sem precisar fechar).
+  async function excluirComandaAtual() {
+    if (!comandaAbertaId) return
+    if (!window.confirm(`Excluir esta comanda aberta${clienteNome ? ` de ${clienteNome}` : ''}? Os itens dela são descartados.`)) return
+    setSaving(true)
+    const { error: err } = await supabase.rpc('excluir_comanda_aberta', { p_comanda_id: comandaAbertaId })
+    setSaving(false)
+    if (err) { setError(err.message); return }
+    concluir('Comanda excluída.')
   }
 
   function concluir(mensagem: string) {
@@ -964,7 +1000,7 @@ export default function Vendas() {
                   </p>
                   {item.tipo === 'servico' ? (
                     <label className="pdv-item-preco" title="Valor do serviço nesta venda">
-                      <span>R$</span>
+                      <span>Valor R$</span>
                       <input
                         type="number" min={0} step={0.01} inputMode="decimal"
                         aria-label={`Valor de ${item.nome}`}
@@ -974,7 +1010,19 @@ export default function Vendas() {
                         className={item.preco_na_venda && !(item.preco_unitario > 0) ? 'pendente' : undefined}
                       />
                     </label>
-                  ) : (
+                  ) : null}
+                  {item.tipo === 'servico' && (
+                    <label className="pdv-item-preco" title="Quanto custou fazer o serviço (ex.: material). Aparece nos relatórios de vendas.">
+                      <span>Custo R$</span>
+                      <input
+                        type="number" min={0} step={0.01} inputMode="decimal"
+                        aria-label={`Custo de ${item.nome}`} placeholder="0,00"
+                        value={item.custo_servico ?? ''}
+                        onChange={e => mudarCustoItem(item.id, e.target.value)}
+                      />
+                    </label>
+                  )}
+                  {item.tipo === 'servico' ? null : (
                     <p style={{ fontSize: '11px', color: 'var(--t-55)', marginTop: '2px' }}>{formatCurrency(item.preco_unitario)}</p>
                   )}
                   {profissionais.length > 0 && (
@@ -1048,9 +1096,18 @@ export default function Vendas() {
           </div>
           {error && !showPayModal && <p style={{ fontSize: '12px', color: 'var(--c-a3)', marginBottom: '10px' }}>{error}</p>}
           <div style={{ display: 'flex', gap: '8px' }}>
+            {comandaAbertaId && !editando && (
+              <button
+                type="button" className="btn btn-secondary" onClick={excluirComandaAtual} disabled={saving}
+                title="Excluir esta comanda aberta (os itens são descartados)" aria-label="Excluir comanda"
+                style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, paddingLeft: '10px', paddingRight: '10px' }}
+              >
+                <Trash2 size={13} />
+              </button>
+            )}
             {!editando && (
               <button
-                className="btn btn-secondary" onClick={salvarComanda} disabled={cart.length === 0 || saving}
+                className="btn btn-secondary" onClick={salvarComanda} disabled={!podeSalvarComanda || saving}
                 title="Guarda a comanda aberta (sem pagamento) para continuar e fechar depois"
                 style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', flexShrink: 0, paddingLeft: '12px', paddingRight: '12px' }}
               >

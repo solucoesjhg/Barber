@@ -64,6 +64,10 @@ export default function VendaAgendamentoModal({ agendamento: ag, podeTirarComiss
     return inicial != null ? String(Number(inicial)) : ''
   })
   const valor = Math.max(0, Number(valorTexto.replace(',', '.')) || 0)
+  // Custo do serviço (ex.: material da tatuagem), informado pelo
+  // profissional na hora. Vai para os relatórios de vendas.
+  const [custoTexto, setCustoTexto] = useState('')
+  const custo = Math.max(0, Number(custoTexto.replace(',', '.')) || 0)
   const cobrado = totalCobrado(linhas, valor, taxas)
   const temFiado = linhas.some(l => l.forma === 'fiado')
   const quando = new Date(ag.data_hora).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
@@ -87,6 +91,7 @@ export default function VendaAgendamentoModal({ agendamento: ag, podeTirarComiss
       p_itens: [{
         tipo: 'servico', referencia_id: ag.servico_id, nome: ag.servico.nome,
         quantidade: 1, preco_unitario: valor, profissional_id: ag.profissional_id,
+        ...(custo > 0 ? { custo_servico: custo } : {}),
       }],
       p_pagamentos: pagamentosPayload(linhas, valor, fiadoPrazoDias),
     })
@@ -115,7 +120,7 @@ export default function VendaAgendamentoModal({ agendamento: ag, podeTirarComiss
     <ModalFormulario
       tamanho="medio"
       icone={<ShoppingCart size={18} />}
-      titulo="Gerar venda"
+      titulo="Comanda"
       descricao="Confira o atendimento e escolha a forma de pagamento. O agendamento fica concluído e ligado à venda."
       onClose={onClose}
       onSalvar={registrar}
@@ -142,7 +147,7 @@ export default function VendaAgendamentoModal({ agendamento: ag, podeTirarComiss
         <Info rotulo="Profissional">{ag.profissional?.nome}</Info>
       </InfoGrade>
 
-      <div style={{ maxWidth: '260px', marginTop: '16px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 260px))', gap: '12px', marginTop: '16px' }}>
         <Campo rotulo={precoNaVenda ? 'Valor do serviço *' : 'Valor do serviço'}>
           <input
             className="input" type="number" min={0} step={0.01} inputMode="decimal"
@@ -150,6 +155,14 @@ export default function VendaAgendamentoModal({ agendamento: ag, podeTirarComiss
             value={valorTexto}
             onChange={e => { setValorTexto(e.target.value); setErro('') }}
             autoFocus={precoNaVenda && !valorTexto}
+          />
+        </Campo>
+        <Campo rotulo="Custo do serviço">
+          <input
+            className="input" type="number" min={0} step={0.01} inputMode="decimal"
+            placeholder="0,00" title="Quanto custou fazer o serviço (ex.: material). Aparece nos relatórios de vendas."
+            value={custoTexto}
+            onChange={e => { setCustoTexto(e.target.value); setErro('') }}
           />
         </Campo>
       </div>

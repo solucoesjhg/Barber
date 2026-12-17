@@ -8,7 +8,6 @@ import Cobrancas from './pages/Cobrancas'
 import Dashboard from './pages/Dashboard'
 import Agenda from './pages/Agenda'
 import Vendas from './pages/Vendas'
-import Caixa from './pages/Caixa'
 import Clientes from './pages/Clientes'
 import Profissionais from './pages/Profissionais'
 import Produtos from './pages/Produtos'
@@ -25,7 +24,7 @@ import Usuarios from './pages/Usuarios'
 import Financeiro from './pages/Financeiro'
 import Categorias from './pages/Categorias'
 import RotaPermitida, { IrParaInicio } from './components/RotaPermitida'
-import { PermissoesProvider } from './hooks/usePermissoes'
+import { PermissoesProvider, usePermissoes } from './hooks/usePermissoes'
 import { LojaProvider } from './hooks/useLoja'
 
 // Permissões agora ficam no cartão de cada usuário, em Usuários.
@@ -38,6 +37,15 @@ function IrParaUsuarios() {
 function IrParaVendas() {
   const { search } = useLocation()
   return <Navigate to={'/vendas' + search} replace />
+}
+
+// A tela Caixa saiu do menu: a gaveta fica no botão Caixa da Agenda e o
+// histórico em Relatórios > Caixa. Links antigos (card do Dashboard) caem
+// no fluxo de caixa ou, sem esse relatório, na Agenda.
+function IrParaCaixa() {
+  const { loading, podeVer, podeVerRelatorio } = usePermissoes()
+  if (loading) return null
+  return <Navigate to={podeVer('relatorios') && podeVerRelatorio('caixa') ? '/relatorios?aba=caixa' : '/agenda'} replace />
 }
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
@@ -77,7 +85,7 @@ export default function App() {
           <Route path="/agenda"         element={<RotaPermitida tela="agenda"><Agenda /></RotaPermitida>} />
           <Route path="/vendas"         element={<RotaPermitida tela="pdv"><Vendas /></RotaPermitida>} />
           <Route path="/pdv"            element={<IrParaVendas />} />
-          <Route path="/caixa"          element={<RotaPermitida tela="caixa"><Caixa /></RotaPermitida>} />
+          <Route path="/caixa"          element={<IrParaCaixa />} />
           <Route path="/clientes"       element={<RotaPermitida tela="clientes"><Clientes /></RotaPermitida>} />
           <Route path="/profissionais"  element={<RotaPermitida tela="profissionais"><Profissionais /></RotaPermitida>} />
           <Route path="/produtos"       element={<RotaPermitida tela="produtos"><Produtos /></RotaPermitida>} />

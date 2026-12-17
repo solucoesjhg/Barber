@@ -9,6 +9,8 @@ export interface TelaDef {
   temEdicao: boolean
   /** O que "editar" libera nessa tela — texto de ajuda da tela de Permissões. */
   editarDescricao?: string
+  /** Não é uma tela do menu (ex.: Caixa, que virou o botão da Agenda): não serve de tela inicial. */
+  semTela?: boolean
 }
 
 // Mesma lista e ordem de public.telas_configuraveis() no banco.
@@ -21,7 +23,7 @@ export const TELAS: TelaDef[] = [
   { id: 'categorias',     label: 'Categorias',       rota: '/categorias',     grupo: 'Cadastros',  temEdicao: true, editarDescricao: 'Plano de contas e formas de pagamento' },
   { id: 'agenda',         label: 'Agenda',           rota: '/agenda',         grupo: 'Movimentos', temEdicao: true, editarDescricao: 'Criar agendamentos e mudar o status' },
   { id: 'pdv',            label: 'Vendas',           rota: '/vendas',         grupo: 'Movimentos', temEdicao: true, editarDescricao: 'Registrar vendas (administrador e gerente também editam vendas feitas)' },
-  { id: 'caixa',          label: 'Caixa',            rota: '/caixa',          grupo: 'Movimentos', temEdicao: true, editarDescricao: 'Abrir e fechar o próprio caixa, sangria e suprimento' },
+  { id: 'caixa',          label: 'Caixa (gaveta)',   rota: '/caixa',          grupo: 'Movimentos', temEdicao: true, semTela: true, editarDescricao: 'Botão Caixa na Agenda: abrir, sangria, lançamento e fechar a gaveta' },
   { id: 'financeiro',     label: 'Financeiro',       rota: '/financeiro',     grupo: 'Movimentos', temEdicao: true, editarDescricao: 'Contas Caixa/Banco, lançar e excluir movimentos' },
   { id: 'contas_pagar',   label: 'Contas a Pagar',   rota: '/contas-pagar',   grupo: 'Movimentos', temEdicao: true, editarDescricao: 'Lançar contas e registrar pagamentos' },
   { id: 'contas_receber', label: 'Contas a Receber', rota: '/contas-receber', grupo: 'Movimentos', temEdicao: true, editarDescricao: 'Lançar contas e registrar recebimentos' },
@@ -57,11 +59,12 @@ export const CARDS_DASHBOARD: { id: CardDashboardId; label: string; grupo: 'Agen
 ]
 
 // Relatórios (abas da tela Relatórios) que podem ser liberados um a um.
-// Mesma lista de public.relatorios_disponiveis() no banco.
+// Mesma lista de public.relatorios_disponiveis() no banco, sem
+// "comissoes": a aba saiu (o relatório de Vendas, com custo, taxa e o
+// resumo por profissional, substitui; a tela Comissões continua).
 export const RELATORIOS: { id: RelatorioId; label: string; ajuda: string }[] = [
-  { id: 'vendas',        label: 'Vendas',        ajuda: 'Faturamento, formas de pagamento, serviços, produtos e clientes' },
-  { id: 'caixa',         label: 'Caixa',         ajuda: 'Sessões de caixa, valores esperados e diferenças' },
-  { id: 'comissoes',     label: 'Comissões',     ajuda: 'Comissões geradas pelas vendas, por profissional' },
+  { id: 'vendas',        label: 'Vendas',        ajuda: 'Faturamento, formas de pagamento, profissionais (custo, taxa, comissão a pagar), serviços, produtos e clientes' },
+  { id: 'caixa',         label: 'Caixa',         ajuda: 'Fluxo de caixa: abertura, vendas em todas as formas, lançamentos, sangrias e fechamento' },
   { id: 'clientes',      label: 'Clientes',      ajuda: 'Novos clientes e quem mais compra' },
   { id: 'produtos',      label: 'Produtos',      ajuda: 'Mais vendidos, estoque baixo e movimentações' },
   { id: 'profissionais', label: 'Funcionários',  ajuda: 'Atendimentos, faturamento e comissão de cada profissional' },

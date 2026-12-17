@@ -204,7 +204,8 @@ export default function Produtos() {
       })
 
     supabase.from('profissionais').select('*').order('nome')
-      .then(({ data }) => { if (data) setProfissionais(data as Profissional[]) })
+      // Excluído (arquivado com histórico) não aparece para escolher.
+      .then(({ data }) => { if (data) setProfissionais((data as Profissional[]).filter(p => !p.excluido_em)) })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [verCusto])
 
