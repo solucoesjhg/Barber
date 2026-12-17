@@ -16,7 +16,6 @@ const PAGE_NAMES: Record<string, string> = {
   '/dashboard':     'Dashboard',
   '/agenda':        'Agenda',
   '/vendas':        'Vendas',
-  '/caixa':         'Caixa',
   '/clientes':      'Clientes',
   '/profissionais': 'Profissionais',
   '/produtos':      'Produtos',

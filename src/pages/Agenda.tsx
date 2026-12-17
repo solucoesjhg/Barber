@@ -19,6 +19,7 @@ import CampoBusca from '../components/ui/CampoBusca'
 import ClienteBusca from '../components/vendas/ClienteBusca'
 import LembretesModal from '../components/agenda/LembretesModal'
 import ComandasAbertasAtalho from '../components/vendas/ComandasAbertasAtalho'
+import CaixaAtalho from '../components/CaixaAtalho'
 import type { Agendamento, AgendamentoStatus, Profissional, Servico } from '../types'
 
 /* ── Types ──────────────────────────────────────────────── */
@@ -635,7 +636,7 @@ function ProfissionaisView({
    MAIN COMPONENT
 ══════════════════════════════════════════════════════════ */
 export default function Agenda() {
-  const { podeEditar: podeEditarTela, verVendasOutros, verAgendamentosOutros } = usePermissoes()
+  const { podeEditar: podeEditarTela, podeVer: podeVerTela, verVendasOutros, verAgendamentosOutros } = usePermissoes()
   const { profissionalId: meuProfissional } = usePerfil()
   const { usarWhatsapp } = useLoja()
   const podeEditar = podeEditarTela('agenda')
@@ -967,6 +968,7 @@ export default function Agenda() {
             </button>
           )}
 
+          {podeVerTela('caixa') && <CaixaAtalho />}
           {podeVender && <ComandasAbertasAtalho />}
 
           {podeEditar && (

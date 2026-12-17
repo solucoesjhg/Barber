@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useLoja } from '../hooks/useLoja'
+import { useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
 import {
@@ -19,6 +20,9 @@ import FiltroPeriodo from '../components/ui/FiltroPeriodo'
 import StatCard from '../components/ui/StatCard'
 import VendaDetalheModal, { PAGAMENTO_LABEL } from '../components/VendaDetalheModal'
 import VendasProfissionalModal, { type VendaDoProfissional } from '../components/relatorios/VendasProfissionalModal'
+import LancamentoDetalheModal from '../components/LancamentoDetalheModal'
+import { resumoCaixa } from '../lib/caixa'
+import type { MovimentoCaixa, SessaoCaixa } from '../types'
 import type { RelatorioId } from '../types'
 
 const ICONES: Record<RelatorioId, LucideIcon> = {
@@ -119,7 +123,9 @@ export default function Relatorios() {
   const restrito = !verVendasOutros
   const abas = RELATORIOS.filter(r => podeVerRelatorio(r.id))
 
-  const [abaEscolhida, setAbaEscolhida] = useState<RelatorioId>('vendas')
+  // ?aba=caixa: o atalho da gaveta abre direto no fluxo de caixa.
+  const [params] = useSearchParams()
+  const [abaEscolhida, setAbaEscolhida] = useState<RelatorioId>(() => (RELATORIOS.find(r => r.id === params.get('aba'))?.id ?? 'vendas'))
   const aba = abas.some(a => a.id === abaEscolhida) ? abaEscolhida : abas[0]?.id
   const [periodo, setPeriodo] = useState<Intervalo>(() => intervaloMes())
   const { inicio, fim } = periodo
@@ -273,13 +279,6 @@ export default function Relatorios() {
   })
   const ordenar = (rec: Record<string, LinhaVal>) => Object.values(rec).sort((a, b) => b.total - a.total)
   const soma = (l: LinhaVal[]) => ({ total: l.reduce((s, x) => s + x.total, 0), qtd: l.reduce((s, x) => s + x.qtd, 0) })
-
-  // ── Caixa ──────────────────────────────────────────────────
-  const totalInicial = sessoesCaixa.reduce((s, x) => s + Number(x.valor_inicial ?? 0), 0)
-  const totalEsperado = sessoesCaixa.reduce((s, x) => s + Number(x.saldo_esperado ?? 0), 0)
-  const totalInformado = sessoesCaixa.reduce((s, x) => s + Number(x.valor_informado ?? 0), 0)
-  const totalEntradasCaixa = sessoesCaixa.reduce((s, x) => s + (x.saldo_esperado != null ? (x.saldo_esperado - x.valor_inicial) : 0), 0)
-  const totalDiferencas = sessoesCaixa.reduce((s, x) => s + (x.diferenca ?? 0), 0)
 
   // ── Comissões (só as que valem: tiradas da venda não entram) ─
   const comissaoPorPessoa: Record<string, { nome: string; vendas: Set<string>; base: number; comissao: number }> = {}
@@ -500,32 +499,7 @@ export default function Relatorios() {
             })()}
 
             {aba === 'caixa' && (
-              <>
-                <div className="stat-grid-auto">
-                  <StatCard rotulo="Sessões" icone={Wallet} valor={String(sessoesCaixa.length)} />
-                  <StatCard rotulo="Entradas líquidas" icone={TrendingUp} valor={formatCurrency(totalEntradasCaixa)} />
-                  <StatCard rotulo="Soma das diferenças" icone={AlertTriangle} valor={formatCurrency(totalDiferencas)} />
-                </div>
-                {sessoesCaixa.some(s => Math.abs(s.diferenca ?? 0) > 0) && (
-                  <div className="aviso-info" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
-                    <AlertTriangle size={13} /> Há sessões fechadas com diferença entre o valor esperado e o contado.
-                  </div>
-                )}
-                <Tabela
-                  colunas={['Operador', 'Aberto em', 'Inicial', 'Esperado', 'Informado', 'Diferença', 'Status']}
-                  vazio="Nenhuma sessão de caixa no período."
-                  linhas={sessoesCaixa.map(s => [
-                    nomesUsuarios[s.usuario_id] ?? s.usuario_id.slice(0, 8),
-                    formatDateTime(s.aberto_em),
-                    formatCurrency(s.valor_inicial),
-                    s.saldo_esperado != null ? formatCurrency(s.saldo_esperado) : '—',
-                    s.valor_informado != null ? formatCurrency(s.valor_informado) : '—',
-                    s.diferenca != null ? formatCurrency(s.diferenca) : '—',
-                    s.status === 'aberto' ? 'Aberto' : /automaticamente/i.test(s.observacao_fechamento ?? '') ? 'Fechado (auto)' : 'Fechado',
-                  ])}
-                  total={['Total', `${sessoesCaixa.length} sessões`, formatCurrency(totalInicial), formatCurrency(totalEsperado), formatCurrency(totalInformado), formatCurrency(totalDiferencas), '']}
-                />
-              </>
+              <CaixaRelatorio sessoes={sessoesCaixa} nomesUsuarios={nomesUsuarios} onAbrirVenda={setVendaAbertaId} />
             )}
 
             {aba === 'comissoes' && (
@@ -687,5 +661,186 @@ function RelatoriosEstilos() {
         #area-impressao { position: absolute; inset: 0; margin: 0; padding: 12px; }
       }
     `}</style>
+  )
+}
+
+/* ── Caixa: sessões e fluxo de caixa ───────────────────────── */
+
+const LANCAMENTO_CAIXA: Record<string, string> = {
+  venda: 'Venda', sangria: 'Sangria', suprimento: 'Lançamento',
+  conta_a_pagar: 'Conta paga', conta_a_receber: 'Conta recebida',
+  vale: 'Vale', comissao: 'Comissão paga', entrada: 'Lançamento', saida: 'Saída',
+}
+
+interface LinhaFluxo {
+  quando: string
+  lancamento: string
+  descricao: string
+  forma: string
+  entrada: number
+  saida: number
+  /** Dinheiro na gaveta depois desta linha. */
+  gaveta: number
+  quem: string
+  movimento?: MovimentoCaixa
+}
+
+/**
+ * Relatório de caixa: cada sessão com o que entrou por forma de pagamento
+ * (dinheiro, Pix e cartão: antes só o dinheiro aparecia) e o fluxo de
+ * caixa em ordem cronológica: abertura, vendas fechadas em qualquer forma,
+ * lançamentos, sangrias, pagamentos e fechamento. Clicar numa venda abre o
+ * resumo da comanda; nos demais, o detalhe do lançamento.
+ */
+function CaixaRelatorio({ sessoes, nomesUsuarios, onAbrirVenda }: {
+  sessoes: SessaoCaixa[]
+  nomesUsuarios: Record<string, string>
+  onAbrirVenda: (comandaId: string) => void
+}) {
+  const [movimentos, setMovimentos] = useState<MovimentoCaixa[]>([])
+  const [carregando, setCarregando] = useState(true)
+  const [sessaoFiltro, setSessaoFiltro] = useState('')
+  const [movimentoAberto, setMovimentoAberto] = useState<MovimentoCaixa | null>(null)
+  const ids = sessoes.map(s => s.id).join(',')
+
+  useEffect(() => {
+    let ativo = true
+    const lista = ids ? ids.split(',') : []
+    if (lista.length === 0) { setMovimentos([]); setCarregando(false); return }
+    setCarregando(true)
+    supabase.from('movimentos_caixa').select('*').in('sessao_caixa_id', lista).order('created_at')
+      .then(({ data }) => {
+        if (!ativo) return
+        setMovimentos((data ?? []) as MovimentoCaixa[])
+        setCarregando(false)
+      })
+    return () => { ativo = false }
+  }, [ids])
+
+  useEffect(() => { if (sessaoFiltro && !sessoes.some(s => s.id === sessaoFiltro)) setSessaoFiltro('') }, [sessoes, sessaoFiltro])
+
+  const nome = (id?: string | null) => (id ? nomesUsuarios[id] ?? '' : '')
+  const movsDa = (id: string) => movimentos.filter(m => m.sessao_caixa_id === id)
+  const resumos = sessoes.map(s => ({ s, r: resumoCaixa(s, movsDa(s.id)) }))
+  const cartao = (r: ReturnType<typeof resumoCaixa>) => r.foraDaGaveta.filter(f => f.rotulo !== 'Pix').reduce((t, f) => t + f.valor, 0)
+  const pix = (r: ReturnType<typeof resumoCaixa>) => r.foraDaGaveta.find(f => f.rotulo === 'Pix')?.valor ?? 0
+  const esperado = (s: SessaoCaixa, r: ReturnType<typeof resumoCaixa>) => s.saldo_esperado != null ? Number(s.saldo_esperado) : r.dinheiroGaveta
+
+  const tot = resumos.reduce((a, { s, r }) => ({
+    inicial: a.inicial + r.inicial, dinheiro: a.dinheiro + r.vendasDinheiro, pix: a.pix + pix(r), cartao: a.cartao + cartao(r),
+    saidas: a.saidas + r.saidas, esperado: a.esperado + esperado(s, r),
+    contado: a.contado + Number(s.valor_informado ?? 0), diferenca: a.diferenca + Number(s.diferenca ?? 0),
+  }), { inicial: 0, dinheiro: 0, pix: 0, cartao: 0, saidas: 0, esperado: 0, contado: 0, diferenca: 0 })
+  const vendido = tot.dinheiro + tot.pix + tot.cartao
+
+  // Fluxo: sessão a sessão, da mais antiga para a mais recente.
+  const fluxo: LinhaFluxo[] = []
+  for (const s of [...sessoes].sort((a, b) => a.aberto_em.localeCompare(b.aberto_em))) {
+    if (sessaoFiltro && s.id !== sessaoFiltro) continue
+    let gaveta = Number(s.valor_inicial ?? 0)
+    fluxo.push({ quando: s.aberto_em, lancamento: 'Abertura', descricao: 'Troco inicial na gaveta', forma: 'Dinheiro', entrada: gaveta, saida: 0, gaveta, quem: nome(s.usuario_id) })
+    for (const m of movsDa(s.id)) {
+      const valor = Number(m.valor)
+      const naGaveta = m.tipo === 'saida' || !m.forma_pagamento || m.forma_pagamento === 'dinheiro'
+      if (naGaveta) gaveta += m.tipo === 'saida' ? -valor : valor
+      fluxo.push({
+        quando: m.created_at,
+        lancamento: LANCAMENTO_CAIXA[m.categoria] ?? m.categoria,
+        descricao: m.descricao,
+        forma: m.forma_pagamento ? PAGAMENTO_LABEL[m.forma_pagamento] ?? m.forma_pagamento : 'Dinheiro',
+        entrada: m.tipo === 'entrada' ? valor : 0,
+        saida: m.tipo === 'saida' ? valor : 0,
+        gaveta, quem: nome(m.usuario_id), movimento: m,
+      })
+    }
+    if (s.status !== 'aberto' && s.fechado_em) {
+      const dif = Number(s.diferenca ?? 0)
+      fluxo.push({
+        quando: s.fechado_em,
+        lancamento: /automaticamente/i.test(s.observacao_fechamento ?? '') ? 'Fechamento (auto)' : 'Fechamento',
+        descricao: `Contado ${formatCurrency(Number(s.valor_informado ?? 0))}${dif === 0 ? ', sem diferença' : `, diferença ${formatCurrency(dif)}`}`,
+        forma: '', entrada: 0, saida: 0, gaveta: esperado(s, resumoCaixa(s, movsDa(s.id))), quem: '',
+      })
+    }
+  }
+
+  return (
+    <>
+      <div className="stat-grid-auto">
+        <StatCard rotulo="Sessões" icone={Wallet} valor={String(sessoes.length)} />
+        <StatCard rotulo="Vendas no caixa" icone={TrendingUp} valor={formatCurrency(vendido)}
+          sub={`Dinheiro ${formatCurrency(tot.dinheiro)} · Pix ${formatCurrency(tot.pix)} · Cartão ${formatCurrency(tot.cartao)}`} />
+        <StatCard rotulo="Saídas (sangrias e pagamentos)" icone={Receipt} valor={formatCurrency(tot.saidas)} />
+        <StatCard rotulo="Soma das diferenças" icone={AlertTriangle} valor={formatCurrency(tot.diferenca)} />
+      </div>
+      {sessoes.some(s => Math.abs(s.diferenca ?? 0) > 0) && (
+        <div className="aviso-info" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+          <AlertTriangle size={13} /> Há sessões fechadas com diferença entre o dinheiro esperado na gaveta e o contado.
+        </div>
+      )}
+
+      <Titulo>Sessões de caixa</Titulo>
+      <Tabela
+        colunas={['Aberto em', 'Operador', 'Inicial', 'Dinheiro', 'Pix', 'Cartão', 'Saídas', 'Esperado na gaveta', 'Contado', 'Diferença', 'Status']}
+        texto={2}
+        vazio="Nenhuma sessão de caixa no período."
+        aoClicar={i => setSessaoFiltro(resumos[i].s.id === sessaoFiltro ? '' : resumos[i].s.id)}
+        dica="Ver o fluxo só desta sessão"
+        linhas={resumos.map(({ s, r }) => [
+          `${s.id === sessaoFiltro ? '▸ ' : ''}${formatDateTime(s.aberto_em)}`,
+          nome(s.usuario_id) || '—',
+          formatCurrency(r.inicial),
+          formatCurrency(r.vendasDinheiro),
+          formatCurrency(pix(r)),
+          formatCurrency(cartao(r)),
+          formatCurrency(r.saidas),
+          formatCurrency(esperado(s, r)),
+          s.valor_informado != null ? formatCurrency(s.valor_informado) : '—',
+          s.diferenca != null ? formatCurrency(s.diferenca) : '—',
+          s.status === 'aberto' ? 'Aberto' : /automaticamente/i.test(s.observacao_fechamento ?? '') ? 'Fechado (auto)' : 'Fechado',
+        ])}
+        total={['Total', `${sessoes.length} sessões`, formatCurrency(tot.inicial), formatCurrency(tot.dinheiro), formatCurrency(tot.pix), formatCurrency(tot.cartao),
+          formatCurrency(tot.saidas), formatCurrency(tot.esperado), formatCurrency(tot.contado), formatCurrency(tot.diferenca), '']}
+      />
+
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+        <Titulo>{sessaoFiltro ? 'Fluxo de caixa · uma sessão' : 'Fluxo de caixa'}</Titulo>
+        {sessoes.length > 1 && (
+          <select className="filtro-select no-print" aria-label="Sessão de caixa" value={sessaoFiltro} onChange={e => setSessaoFiltro(e.target.value)} style={{ marginBottom: '8px' }}>
+            <option value="">Todas as sessões do período</option>
+            {sessoes.map(s => <option key={s.id} value={s.id}>{formatDateTime(s.aberto_em)}{nome(s.usuario_id) ? ` · ${nome(s.usuario_id)}` : ''}</option>)}
+          </select>
+        )}
+      </div>
+      {carregando ? (
+        <div className="card" style={{ padding: '36px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>Carregando...</div>
+      ) : (
+        <Tabela
+          colunas={['Data e hora', 'Lançamento', 'Descrição', 'Forma', 'Quem', 'Entrada', 'Saída', 'Na gaveta']}
+          texto={5}
+          vazio="Nenhum movimento de caixa no período."
+          aoClicar={i => {
+            const m = fluxo[i].movimento
+            if (!m) return
+            if (m.comanda_id) onAbrirVenda(m.comanda_id)
+            else setMovimentoAberto(m)
+          }}
+          dica="Ver o resumo"
+          linhas={fluxo.map(l => [
+            formatDateTime(l.quando), l.lancamento, l.descricao, l.forma, l.quem || '—',
+            l.entrada ? formatCurrency(l.entrada) : '',
+            l.saida ? `−${formatCurrency(l.saida)}` : '',
+            formatCurrency(l.gaveta),
+          ])}
+        />
+      )}
+      <p className="subtexto" style={{ marginTop: '8px' }}>
+        "Na gaveta" conta só o dinheiro: Pix e cartão entram no caixa, mas vão para a conta, não para a gaveta. Taxas de cartão ficam no Financeiro.
+      </p>
+
+      <AnimatePresence>
+        {movimentoAberto && <LancamentoDetalheModal movimento={movimentoAberto} onClose={() => setMovimentoAberto(null)} />}
+      </AnimatePresence>
+    </>
   )
 }

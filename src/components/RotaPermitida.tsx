@@ -25,8 +25,8 @@ export function useRotaInicial(): string | null {
   const { permissoes, podeVer } = usePermissoes()
   if (permissoes?.papel === 'super_admin') return '/empresas'
   const escolhida = TELAS.find(t => t.id === (permissoes?.tela_inicial ?? 'agenda'))
-  if (escolhida && podeVer(escolhida.id)) return escolhida.rota
-  return TELAS.find(t => podeVer(t.id))?.rota ?? null
+  if (escolhida && !escolhida.semTela && podeVer(escolhida.id)) return escolhida.rota
+  return TELAS.find(t => !t.semTela && podeVer(t.id))?.rota ?? null
 }
 
 /** Rota "/inicio": manda para a tela inicial do usuário. */
