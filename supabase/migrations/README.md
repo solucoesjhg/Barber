@@ -116,3 +116,20 @@ permissões por tela (`20261019000001`).
   comissão de uma venda grava `status = 'cancelada'` (não precisa de
   mudança no banco para isso).
 - Pode rodar de novo sem problema (idempotente).
+
+## Custo do serviço, comanda sem itens e excluir profissional (20261215000001)
+
+`20261215000001_custo_servico_comanda_vazia_excluir_profissional.sql` — rodar
+depois de `20261126000002_funcoes_sem_execucao_publica.sql`.
+
+- **Custo do serviço** (`itens_comanda.custo_servico`): o profissional
+  informa na venda (Gerar venda, tela de Vendas e comanda aberta) quanto
+  custou o serviço (ex.: material da tatuagem). Entra nos relatórios de
+  vendas (coluna Custo). Não muda a comissão nem a DRE.
+- **Comanda sem itens**: `salvar_comanda` aceita a comanda só com o
+  cliente; serviço e produto entram depois.
+- **Excluir profissional** (`excluir_profissional`): sem histórico apaga
+  de vez; com vendas, comissões, agenda ou vales, arquiva (inativo e fora
+  da lista, `profissionais.excluido_em`), sem perder o histórico. Recusa
+  se ele ainda tiver horário marcado daqui pra frente.
+- Pode rodar de novo sem problema (idempotente).
