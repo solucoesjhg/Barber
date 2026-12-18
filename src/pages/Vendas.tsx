@@ -928,7 +928,21 @@ export default function Vendas() {
       </div>
 
       {/* Right — cart */}
-      <div className="pdv-cart" style={{
+      {/* Celular: o catálogo vem antes da comanda. Esta barra fica presa embaixo com o
+          total e leva direto à comanda, para não precisar rolar procurando. */}
+      {cart.length > 0 && (
+        <button
+          type="button" className="pdv-barra-celular"
+          onClick={() => document.getElementById('pdv-comanda')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        >
+          <ShoppingCart size={16} />
+          <span>{cart.reduce((n, i) => n + i.quantidade, 0)} {cart.reduce((n, i) => n + i.quantidade, 0) === 1 ? 'item' : 'itens'}</span>
+          <strong className="valor-num">{formatCurrency(total)}</strong>
+          <span className="pdv-barra-celular-acao">Ver comanda</span>
+        </button>
+      )}
+
+      <div id="pdv-comanda" className="pdv-cart" style={{
         width: '300px', flexShrink: 0,
         background: 'var(--c-1a)',
         border: '1px solid var(--c-25)',
@@ -1176,7 +1190,7 @@ export default function Vendas() {
                 ? <AbrirCaixaRapido onAberto={() => { setError(''); finalizarVenda() }} />
                 : error && <p style={{ fontSize: '12px', color: 'var(--c-a3)', marginBottom: '12px' }}>{error}</p>}
               <button className="btn btn-primary btn-full" onClick={finalizarVenda} disabled={saving}>
-                {saving ? 'Processando...' : editando ? 'Salvar Edição (F10)' : 'Confirmar Pagamento (F10)'}
+                {saving ? 'Processando...' : <>{editando ? 'Salvar Edição' : 'Confirmar Pagamento'} <span className="shortcut-hint">(F10)</span></>}
               </button>
             </motion.div>
           </motion.div>

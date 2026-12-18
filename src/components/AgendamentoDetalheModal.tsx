@@ -152,7 +152,7 @@ export default function AgendamentoDetalheModal({ agendamento: ag, podeEditar, p
                 <span style={{ flex: erro ? 0 : 1 }} />
                 <button className="btn btn-ghost btn-sm" onClick={() => setObs(ag.observacoes ?? '')} disabled={salvando}>Desfazer</button>
                 <button className="btn btn-primary btn-sm" onClick={salvarObservacao} disabled={salvando || !obsAlterada}>
-                  {salvando ? 'Salvando...' : 'Salvar observação (F10)'}
+                  {salvando ? 'Salvando...' : <>Salvar observação <span className="shortcut-hint">(F10)</span></>}
                 </button>
               </div>
             )}

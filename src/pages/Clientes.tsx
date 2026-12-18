@@ -277,7 +277,7 @@ export default function Clientes() {
         <Search size={14} style={{ color: 'var(--t-44)', flexShrink: 0 }} />
         <input
           style={{ flex: 1, background: 'transparent', border: 'none', outline: 'none', fontSize: '13px', color: 'var(--c-fff)', fontFamily: 'inherit' }}
-          placeholder="Buscar por nome ou telefone..."
+          placeholder="Buscar nome ou telefone..."
           value={search}
           onChange={e => setSearch(e.target.value)}
         />
@@ -445,9 +445,13 @@ export default function Clientes() {
                     <button className="btn btn-icon" title="Editar" onClick={e => { e.stopPropagation(); abrirEdicao(c) }}>
                       <Pencil size={12} />
                     </button>
-                    <button className="btn btn-secondary btn-sm" onClick={e => { e.stopPropagation(); toggleAtivo(c.id, c.ativo) }}>
-                      {c.ativo ? 'Desativar' : 'Ativar'}
-                    </button>
+                    {/* Desativar fica no detalhe do cliente (era fácil tocar sem querer aqui).
+                        No lugar, ligar direto para o cliente. */}
+                    {c.telefone && (
+                      <a className="btn btn-icon" href={`tel:${String(c.telefone).replace(/\D/g, '')}`} title="Ligar" aria-label={`Ligar para ${c.nome}`} onClick={e => e.stopPropagation()}>
+                        <Phone size={13} />
+                      </a>
+                    )}
                   </div>
                 )}
               </div>

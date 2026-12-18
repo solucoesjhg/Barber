@@ -247,7 +247,7 @@ export default function Comissoes() {
         ) : filtradas.map((c, i) => (
           <motion.div
             key={c.id}
-            className={`list-row${c.comanda_id ? ' clicavel' : ''}${selecao.tem(c.id) ? ' selecionada' : ''}`}
+            className={`list-row comissao-linha${c.comanda_id ? ' clicavel' : ''}${selecao.tem(c.id) ? ' selecionada' : ''}`}
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: Math.min(i, 20) * 0.02 }}
             onClick={() => { if (c.comanda_id) setVendaAbertaId(c.comanda_id) }}
             title={c.comanda_id ? 'Ver a venda desta comissão' : undefined}
@@ -277,21 +277,21 @@ export default function Comissoes() {
               <p className="texto-cortado" style={{ fontSize: '12px', color: 'var(--c-a3)' }}>{c.comanda?.cliente_nome ?? (c.comanda_id ? 'Balcão' : '—')}</p>
               {c.comanda && <p className="subtexto">Total {formatCurrency(Number(c.comanda.total))} · {rotuloPagamento(c.comanda.forma_pagamento, c.comanda.parcelas)}</p>}
             </div>
-            <span className="valor-num" style={{ fontSize: '12px', color: 'var(--c-77)', textAlign: 'right' }}>
+            <span className="valor-num comissao-num" style={{ fontSize: '12px', color: 'var(--c-77)', textAlign: 'right' }}>
               <b className="mobile-only-label">Base: </b>{formatCurrency(Number(c.valor_base))}
               {Number(c.taxa_valor ?? 0) > 0 && <span className="subtexto" style={{ display: 'block' }}>taxa −{formatCurrency(Number(c.taxa_valor))}</span>}
             </span>
-            <span className="valor-num" style={{ fontSize: '12px', color: 'var(--c-77)', textAlign: 'right' }}><b className="mobile-only-label">Percentual: </b>{Number(c.percentual)}%</span>
-            <span className="valor-num" style={{ fontSize: '13px', fontWeight: 600, color: 'var(--c-fff)', textAlign: 'right' }}><b className="mobile-only-label">Comissão: </b>{formatCurrency(Number(c.valor_comissao))}</span>
+            <span className="valor-num comissao-num" style={{ fontSize: '12px', color: 'var(--c-77)', textAlign: 'right' }}><b className="mobile-only-label">%: </b>{Number(c.percentual)}%</span>
+            <span className="valor-num comissao-num comissao-valor" style={{ fontSize: '13px', fontWeight: 600, color: 'var(--c-fff)', textAlign: 'right' }}><b className="mobile-only-label">Comissão: </b>{formatCurrency(Number(c.valor_comissao))}</span>
             {podeGerenciar && (
               <button
-                className="btn btn-icon"
+                className="btn btn-icon comissao-tirar"
                 title="Tirar esta comissão da venda"
                 aria-label="Tirar esta comissão da venda"
                 onClick={e => { e.stopPropagation(); tirar(c) }}
                 style={{ width: '28px', height: '28px', justifySelf: 'end' }}
               >
-                <X size={12} />
+                <X size={12} /><span className="so-celular">Tirar comissão</span>
               </button>
             )}
           </motion.div>

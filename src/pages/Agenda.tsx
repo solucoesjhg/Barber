@@ -143,7 +143,7 @@ interface GrupoGrade {
   conteudo: React.ReactNode
 }
 
-function GradeHorarios({ colunas, grupos, agendamentosDa, onAbrir, onRemarcar, onNovo, onRedimensionar, larguraColuna = 0, rolarAte }: {
+function GradeHorarios({ colunas, grupos, agendamentosDa, onAbrir, onRemarcar, onNovo, onRedimensionar, larguraColuna = 0, rolarAte, colunaInicial }: {
   colunas: ColunaGrade[]
   grupos?: GrupoGrade[]
   agendamentosDa: (c: ColunaGrade) => Agendamento[]
@@ -158,6 +158,8 @@ function GradeHorarios({ colunas, grupos, agendamentosDa, onAbrir, onRemarcar, o
   larguraColuna?: number
   /** Ao abrir, rola até essa hora (ex.: a hora atual). */
   rolarAte?: number
+  /** Ao abrir, rola de lado até essa coluna (ex.: o dia de hoje na Semanal do celular). */
+  colunaInicial?: string
 }) {
   // Arrastar para remarcar: guarda o atendimento arrastado e onde ele
   // foi pego (para o topo do card cair onde o mouse está) e o destino.
@@ -173,10 +175,20 @@ function GradeHorarios({ colunas, grupos, agendamentosDa, onAbrir, onRemarcar, o
   const rolagemRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (rolarAte == null || !rolagemRef.current) return
-    rolagemRef.current.scrollTop = Math.max(0, (rolarAte - GRID_START - 1) * HOUR_H)
+    const el = rolagemRef.current
+    if (!el) return
+    if (rolarAte != null) {
+      // Fora do horário comercial (de madrugada ou à noite) abre no começo do dia,
+      // e não numa grade vazia das 20h.
+      const alvo = rolarAte < GRID_START + 1 || rolarAte >= 20 ? GRID_START + 1 : rolarAte
+      el.scrollTop = Math.max(0, (alvo - GRID_START - 1) * HOUR_H)
+    }
+    if (colunaInicial && larguraColuna > 0) {
+      const i = colunas.findIndex(c => c.chave === colunaInicial)
+      if (i > 0) el.scrollLeft = Math.max(0, i * larguraColuna - 8)
+    }
     // Só ao abrir a grade.
-  }, [])
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   function minutosNaColuna(e: React.MouseEvent<HTMLDivElement>, desconto = 0, passo = PASSO_ARRASTO, arredondar = Math.round): number {
     const y = e.clientY - e.currentTarget.getBoundingClientRect().top - desconto
@@ -515,6 +527,7 @@ function SemanalView({
         onNovo={onNovo ? (dia, hora) => onNovo(dia, hora) : undefined}
         onRedimensionar={onRedimensionar}
         rolarAte={horaAgora()}
+        colunaInicial={temHoje ? todayKey : undefined}
       />
     </div>
   )
@@ -982,9 +995,15 @@ export default function Agenda() {
           {podeVerTela('caixa') && <CaixaAtalho />}
           {podeVender && <ComandasAbertasAtalho />}
 
-          {podeEditar && (
+          {podeEditar && !celular && (
             <button className="btn btn-secondary agenda-topo-btn agenda-topo-agendar" onClick={abrirNovo}>
               <Plus size={13} strokeWidth={2.5} /> Agendar
+            </button>
+          )}
+          {/* Celular: botão redondo fixo no canto, sempre ao alcance do polegar. */}
+          {podeEditar && celular && (
+            <button type="button" className="botao-flutuante" onClick={abrirNovo} aria-label="Novo agendamento">
+              <Plus size={18} strokeWidth={2.5} /> Agendar
             </button>
           )}
         </div>

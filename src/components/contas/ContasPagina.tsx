@@ -484,9 +484,9 @@ export default function ContasPagina({ tipo }: { tipo: TipoConta }) {
                 </div>
                 {error && <p style={{ fontSize: '12px', color: 'var(--t-66)' }}>{error}</p>}
                 <div style={{ display: 'flex', gap: '10px', marginTop: '4px' }}>
-                  <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setContaBaixa(null)}>Cancelar (Esc)</button>
+                  <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setContaBaixa(null)}>Cancelar <span className="shortcut-hint">(Esc)</span></button>
                   <button className="btn btn-primary" style={{ flex: 1 }} onClick={confirmarBaixa} disabled={saving}>
-                    {saving ? 'Salvando...' : 'Confirmar (F10)'}
+                    {saving ? 'Salvando...' : <>Confirmar <span className="shortcut-hint">(F10)</span></>}
                   </button>
                 </div>
               </div>

@@ -201,6 +201,7 @@ export default function Dashboard() {
     <div className="page">
       {/* Header */}
       <motion.div
+        className="dashboard-topo"
         style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '36px' }}
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -214,14 +215,14 @@ export default function Dashboard() {
           <p style={{ fontSize: '14px', color: 'var(--c-a3)', marginTop: '4px' }}>Resumo do dia.</p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-          <div ref={personalizarRef} style={{ position: 'relative' }}>
+        <div className="dashboard-topo-acoes" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+          <div ref={personalizarRef} className="dashboard-personalizar-ancora" style={{ position: 'relative' }}>
             <button
               type="button"
               className="btn btn-secondary"
               aria-expanded={personalizando}
               onClick={() => setPersonalizando(v => !v)}
-              style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', width: '100%' }}
             >
               <SlidersHorizontal size={14} /> Personalizar
             </button>
@@ -242,7 +243,7 @@ export default function Dashboard() {
             )}
           </div>
           {podeEditar('agenda') && (
-            <button className="btn btn-primary" onClick={() => navigate('/agenda')} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button className="btn btn-primary" onClick={() => navigate('/agenda')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
               <Plus size={14} strokeWidth={2.5} /> Novo Agendamento
             </button>
           )}
@@ -265,7 +266,7 @@ export default function Dashboard() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.06, duration: 0.3 }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+              <div className="dashboard-card-icone" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
                 <div style={{
                   width: '36px', height: '36px',
                   background: 'rgba(var(--ink),0.06)',
@@ -374,7 +375,7 @@ export default function Dashboard() {
         </div>
 
         {/* Table header */}
-        <div style={{
+        <div className="dashboard-agenda-cab" style={{
           display: 'grid',
           gridTemplateColumns: '70px 1fr 160px 140px',
           padding: '10px 24px',
@@ -406,6 +407,7 @@ export default function Dashboard() {
           return (
             <motion.div
               key={ag.id}
+              className="dashboard-agenda-linha"
               style={{
                 display: 'grid',
                 gridTemplateColumns: '70px 1fr 160px 140px',
@@ -423,11 +425,15 @@ export default function Dashboard() {
                   {hora}
                 </span>
               </div>
-              <div>
-                <p style={{ fontSize: '13px', fontWeight: 500, color: 'var(--c-fff)' }}>{ag.cliente?.nome}</p>
-                <p style={{ fontSize: '11px', color: 'var(--t-55)', marginTop: '2px' }}>{ag.servico?.nome}</p>
+              <div style={{ minWidth: 0 }}>
+                <p className="texto-cortado" style={{ fontSize: '13px', fontWeight: 500, color: 'var(--c-fff)' }}>{ag.cliente?.nome ?? 'Sem cliente'}</p>
+                <p className="texto-cortado" style={{ fontSize: '11px', color: 'var(--t-55)', marginTop: '2px' }}>
+                  {ag.servico?.nome}
+                  {/* No celular a coluna Profissional some: o nome vem aqui. */}
+                  {ag.profissional?.nome && <span className="so-celular"> · {ag.profissional.nome.split(' ')[0]}</span>}
+                </p>
               </div>
-              <div style={{ fontSize: '13px', color: 'var(--c-a3)', display: 'flex', alignItems: 'center' }}>
+              <div className="dashboard-agenda-prof" style={{ fontSize: '13px', color: 'var(--c-a3)', display: 'flex', alignItems: 'center' }}>
                 {ag.profissional?.nome}
               </div>
               <div style={{ display: 'flex', alignItems: 'center' }}>
