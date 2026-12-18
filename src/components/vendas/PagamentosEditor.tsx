@@ -1,10 +1,12 @@
-import { Check, Plus, RotateCcw, X } from 'lucide-react'
+import { useState } from 'react'
+import { Plus, RotateCcw, X } from 'lucide-react'
 import { formatCurrency } from '../../lib/utils'
 import { dataLocalISO } from '../../lib/periodo'
 import { ratearParcelas } from '../../lib/parcelas'
 import { arredondar, calcularCobranca, maquininhaObrigatoria, percentualTaxa, type TaxasLoja } from '../../lib/taxas'
 import PagamentoTaxa from '../PagamentoTaxa'
 import type { PagamentoMetodo } from '../../types'
+import InputMoeda from '../ui/InputMoeda'
 
 export interface LinhaPagamento {
   id: string
@@ -128,6 +130,10 @@ export default function PagamentosEditor({ linhas, onChange, total, taxas, permi
   taxas: TaxasLoja
 }) {
   const valores = valoresDasLinhas(linhas, total)
+  // Dinheiro: quanto o cliente entregou, só para mostrar o troco (não é gravado).
+  const [recebido, setRecebido] = useState('')
+  const soDinheiro = linhas.length === 1 && linhas[0].forma === 'dinheiro'
+  const troco = arredondar(num(recebido) - total)
   const formas = permitirFiado ? [...FORMAS, { id: 'fiado' as PagamentoMetodo, label: 'Parcelado' }] : FORMAS
   const dividido = linhas.length > 1
   const restante = valores[valores.length - 1]
@@ -179,6 +185,18 @@ export default function PagamentosEditor({ linhas, onChange, total, taxas, permi
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      {soDinheiro && (
+        <div className="pagamento-troco">
+          <div className="field" style={{ marginBottom: 0 }}>
+            <label className="label">Valor recebido (opcional)</label>
+            <InputMoeda className="input" placeholder="0,00" value={recebido} onChange={e => setRecebido(e.target.value)} />
+          </div>
+          <div className="pagamento-troco-valor" aria-live="polite">
+            <span>Troco</span>
+            <strong className="valor-num">{recebido === '' ? '—' : troco < 0 ? `faltam ${formatCurrency(-troco)}` : formatCurrency(troco)}</strong>
+          </div>
+        </div>
+      )}
       {linhas.map((l, i) => (
         <div key={l.id} className={dividido ? 'pagamento-linha' : undefined}>
           {dividido && (
@@ -191,15 +209,16 @@ export default function PagamentosEditor({ linhas, onChange, total, taxas, permi
           )}
           <div className="pagamento-linha-corpo">
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
+              <div role="radiogroup" aria-label="Forma de pagamento" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
                 {(l.entrada ? FORMAS : formas).map(f => (
                   <button
-                    key={f.id} type="button" aria-pressed={l.forma === f.id}
-                    className={`opcao${l.forma === f.id ? ' marcada' : ''}`}
+                    key={f.id} type="button" role="radio" aria-checked={l.forma === f.id}
+                    className={`opcao opcao-radio${l.forma === f.id ? ' marcada' : ''}`}
                     onClick={() => mudar(l.id, { forma: f.id, parcelas: 1 })}
                     style={{ padding: '9px 12px' }}
                   >
-                    <span className="opcao-caixa">{l.forma === f.id && <Check size={10} strokeWidth={3} />}</span>
+                    {/* Escolha única: bolinha (rádio), não caixa de marcar. */}
+                    <span className="opcao-caixa" aria-hidden="true" />
                     <span style={{ fontSize: '13px', color: 'var(--c-fff)' }}>{f.label}</span>
                   </button>
                 ))}
@@ -207,8 +226,8 @@ export default function PagamentosEditor({ linhas, onChange, total, taxas, permi
               {dividido && (i < linhas.length - 1 ? (
                 <div className="field" style={{ marginBottom: 0 }}>
                   <label className="label">Valor nesta forma</label>
-                  <input
-                    className="input" type="number" min={0} step={0.01} inputMode="decimal" placeholder="0,00"
+                  <InputMoeda
+                    className="input" placeholder="0,00"
                     value={l.valor} onChange={e => mudar(l.id, { valor: e.target.value })}
                   />
                 </div>
@@ -235,8 +254,8 @@ export default function PagamentosEditor({ linhas, onChange, total, taxas, permi
                       <input className="input" type="date" aria-label={`Vencimento da ${k + 1}ª parcela`} min={dataLocalISO()}
                         value={p.data} onChange={e => mudarParcela(l, k, 'datasParc', e.target.value)} />
                       {l.parcelas > 1 ? (
-                        <input className={`input${p.editado ? ' parcela-editada' : ''}`} type="number" min={0} step={0.01} inputMode="decimal"
-                          aria-label={`Valor da ${k + 1}ª parcela`} placeholder={p.valor.toFixed(2)}
+                        <InputMoeda className={`input${p.editado ? ' parcela-editada' : ''}`}
+                          aria-label={`Valor da ${k + 1}ª parcela`} placeholder={p.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           value={l.valoresParc?.[k] ?? ''} onChange={e => mudarParcela(l, k, 'valoresParc', e.target.value)} />
                       ) : <strong className="valor-num" style={{ fontSize: '13px', textAlign: 'right' }}>{formatCurrency(p.valor)}</strong>}
                     </div>

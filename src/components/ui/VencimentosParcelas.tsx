@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { RotateCcw } from 'lucide-react'
 import { erroRateio, ratearParcelas } from '../../lib/parcelas'
+import InputMoeda from './InputMoeda'
 
 /** Soma meses como o banco (31/01 + 1 mês = 28/02; + 2 meses = 31/03). */
 function somarMeses(iso: string, meses: number): string {
@@ -83,9 +84,9 @@ export default function VencimentosParcelas({ venc }: { venc: ReturnType<typeof 
           <div key={i} className="parcela-linha" style={{ gridTemplateColumns: '40px minmax(0, 1fr) 120px' }}>
             <span className="subtexto">{i + 1}/{n}</span>
             <input className="input" type="date" value={d} aria-label={`Vencimento da parcela ${i + 1}`} onChange={e => venc.mudar(i, e.target.value)} />
-            <input
-              className={`input${venc.editados[i] ? ' parcela-editada' : ''}`} type="number" min={0} step={0.01} inputMode="decimal"
-              aria-label={`Valor da parcela ${i + 1}`} placeholder={venc.valores[i].toFixed(2)}
+            <InputMoeda
+              className={`input${venc.editados[i] ? ' parcela-editada' : ''}`}
+              aria-label={`Valor da parcela ${i + 1}`} placeholder={venc.valores[i].toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               value={venc.digitados[i] ?? ''} onChange={e => venc.mudarValor(i, e.target.value)}
             />
           </div>

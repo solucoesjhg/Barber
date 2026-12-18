@@ -65,8 +65,8 @@ function Tabela({ colunas, linhas, vazio, total, texto = 1, aoClicar, dica }: {
   aoClicar?: (indice: number) => void
   dica?: string
 }) {
-  const grade = ['minmax(180px, 1fr)', texto > 1 && `repeat(${texto - 1}, minmax(110px, 1fr))`, `repeat(${colunas.length - texto}, minmax(84px, 130px))`].filter(Boolean).join(' ')
-  const larguraMin = `${200 + (texto - 1) * 130 + (colunas.length - texto) * 100}px`
+  const grade = ['minmax(150px, 1fr)', texto > 1 && `repeat(${texto - 1}, minmax(100px, 1fr))`, `repeat(${colunas.length - texto}, minmax(78px, 130px))`].filter(Boolean).join(' ')
+  const larguraMin = `${190 + (texto - 1) * 112 + (colunas.length - texto) * 90}px`
   const celula = (v: ReactNode, j: number, destaque: boolean) => (
     <span key={j} className={j >= texto ? 'valor-num' : 'texto-cortado'} style={{
       color: j === 0 || destaque ? 'var(--c-fff)' : 'var(--c-a3)', fontWeight: j === 0 || destaque ? 500 : 400,
@@ -114,7 +114,7 @@ function Tabela({ colunas, linhas, vazio, total, texto = 1, aoClicar, dica }: {
 }
 
 export default function Relatorios() {
-  const { podeVerRelatorio, verVendasOutros } = usePermissoes()
+  const { podeVerRelatorio, verVendasOutros, verCustoProdutos } = usePermissoes()
   const { controlaEstoqueMinimo } = useLoja()
   const { profissionalId: meuProfissional } = usePerfil()
   const { user } = useAuth()
@@ -133,6 +133,8 @@ export default function Relatorios() {
   const [loading, setLoading] = useState(true)
 
   const [itensVenda, setItensVenda] = useState<any[]>([])
+  // Custo dos produtos (só para quem pode ver custo; vem pela RPC custos_produtos).
+  const [custoProduto, setCustoProduto] = useState<Map<string, number>>(new Map())
   const [sessoesCaixa, setSessoesCaixa] = useState<any[]>([])
   const [nomesUsuarios, setNomesUsuarios] = useState<Record<string, string>>({})
   const [comissoesPeriodo, setComissoesPeriodo] = useState<any[]>([])
@@ -213,6 +215,14 @@ export default function Relatorios() {
 
   useEffect(() => { carregar() }, [carregar])
 
+  useEffect(() => {
+    if (!verCustoProdutos) { setCustoProduto(new Map()); return }
+    supabase.rpc('custos_produtos').then(({ data, error }) => {
+      if (error) return
+      setCustoProduto(new Map(((data ?? []) as { produto_id: string; preco_custo: number }[]).map(c => [c.produto_id, Number(c.preco_custo)])))
+    })
+  }, [verCustoProdutos])
+
   // ── Escopo: restrito vê só o que é dele ───────────────────
   const soMeu = restrito && !!meuProfissional
   const profFiltro = soMeu ? meuProfissional : filtroProfissionalId
@@ -250,7 +260,9 @@ export default function Relatorios() {
     const valor = Number(i.preco_unitario) * i.quantidade * fator
     // Taxa repassada ao cliente não custa nada para a loja.
     const taxa = Number(i.comanda?.acrescimo ?? 0) > 0 ? 0 : valor * Number(i.comanda?.taxa_percentual ?? 0) / 100
-    const custo = Number(i.custo_servico ?? 0) * i.quantidade
+    // Custo: do serviço (informado na venda) ou do produto (preço de custo, igual ao CMV da DRE).
+    const custoUnit = i.tipo === 'produto' ? (custoProduto.get(i.referencia_id) ?? 0) : Number(i.custo_servico ?? 0)
+    const custo = custoUnit * i.quantidade
     return { valor, taxa, custo }
   }
   itensVendaFiltrados.forEach((i: any) => {

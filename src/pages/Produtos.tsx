@@ -16,6 +16,7 @@ import { usePermissoes } from '../hooks/usePermissoes'
 import { useSelecao } from '../hooks/useSelecao'
 import { COLUNAS_PRODUTO, caminhoFotoProduto } from '../lib/produtos'
 import type { Produto, ProdutoCategoria, Servico, Profissional } from '../types'
+import InputMoeda from '../components/ui/InputMoeda'
 
 type Secao = 'produtos' | 'servicos'
 
@@ -25,7 +26,7 @@ const CAT_LABEL: Record<ProdutoCategoria, string> = {
 
 const CATEGORIAS_VALIDAS: ProdutoCategoria[] = ['bebidas', 'pomadas', 'petiscos', 'outros']
 
-const COLUNAS_SERVICO = 'minmax(200px, 1fr) 92px 76px 76px minmax(120px, 0.9fr) 70px 36px'
+const COLUNAS_SERVICO = 'minmax(150px, 1fr) 84px 70px 70px minmax(110px, 0.9fr) 62px 32px'
 
 const COLUNAS_IMPORTACAO = [
   'Nome do Produto', 'Categoria (bebidas/pomadas/petiscos/outros)', 'Unidade (un, kg, ml...)',
@@ -141,10 +142,11 @@ export default function Produtos() {
   const alertas = controlaEstoqueMinimo ? produtos.filter(p => p.estoque_atual <= p.estoque_minimo) : []
   // Colunas enxutas: SKU, margem e comissão vão numa 2ª linha embaixo do
   // nome.
+  // A categoria também vai para a 2ª linha (cabe sem rolar de lado em telas médias).
   const colunasTabela = verCusto
-    ? `22px minmax(220px, 1fr) 92px 96px 96px 104px 70px ${podeExcluirProdutos ? 106 : 72}px`
-    : `22px minmax(220px, 1fr) 92px 96px 104px 70px ${podeExcluirProdutos ? 106 : 72}px`
-  const larguraMinima = verCusto ? '780px' : '680px'
+    ? `22px minmax(150px, 1fr) 84px 88px 70px 62px ${podeExcluirProdutos ? 98 : 64}px`
+    : `22px minmax(150px, 1fr) 88px 70px 62px ${podeExcluirProdutos ? 98 : 64}px`
+  const larguraMinima = verCusto ? '690px' : '600px'
   const produtoAberto = produtoAbertoId ? produtos.find(p => p.id === produtoAbertoId) ?? null : null
   const servicoAberto = servicoAbertoId ? servicos.find(s => s.id === servicoAbertoId) ?? null : null
 
@@ -237,6 +239,7 @@ export default function Produtos() {
       const { data, error: err } = await supabase.from('produtos').insert({ ...payload, ativo: true }).select(COLUNAS_PRODUTO).single()
       if (err) { setError(err.message); setSaving(false); return }
       if (data) setProdutos(prev => [...prev, { ...(data as unknown as Produto), preco_custo: custo() }])
+
     }
     fecharModalProd(); setSaving(false)
   }
@@ -519,7 +522,7 @@ export default function Produtos() {
                 <span className="celula-check">
                   <Checkbox label="Selecionar todos os produtos" checked={selecao.todos} indeterminate={selecao.alguns} onChange={selecao.alternarTodos} disabled={produtos.length === 0} />
                 </span>
-                <span>Produto</span><span>Categoria</span>{verCusto && <span style={{ textAlign: 'right' }}>Custo</span>}
+                <span>Produto</span>{verCusto && <span style={{ textAlign: 'right' }}>Custo</span>}
                 <span style={{ textAlign: 'right' }}>Venda</span><span>Estoque</span><span>Status</span><span />
               </div>
 
@@ -530,7 +533,7 @@ export default function Produtos() {
               ) : produtos.map((p, i) => {
                 const baixo  = controlaEstoqueMinimo && p.estoque_atual <= p.estoque_minimo
                 const margem = verCusto && p.preco_custo > 0 ? ((p.preco_venda - p.preco_custo) / p.preco_custo * 100).toFixed(0) : null
-                const detalhes = [p.sku && `#${p.sku}`, margem && `+${margem}% margem`, p.comissao_percentual != null && `comissão ${p.comissao_percentual}%`].filter(Boolean).join(' · ')
+                const detalhes = [CAT_LABEL[p.categoria], p.sku && `#${p.sku}`, margem && `+${margem}% margem`, p.comissao_percentual != null && `comissão ${p.comissao_percentual}%`].filter(Boolean).join(' · ')
                 return (
                   <motion.div
                     key={p.id}
@@ -568,7 +571,6 @@ export default function Produtos() {
                         {detalhes && <p className="subtexto texto-cortado">{detalhes}</p>}
                       </div>
                     </div>
-                    <span className="texto-cortado" style={{ fontSize: '12px', color: 'var(--t-66)' }}>{CAT_LABEL[p.categoria]}</span>
                     {verCusto && <span className="valor-num" style={{ fontSize: '13px', color: 'var(--t-55)', textAlign: 'right' }}>{formatCurrency(p.preco_custo)}</span>}
                     <span className="valor-num" style={{ fontSize: '13px', color: 'var(--c-a3)', fontWeight: 500, textAlign: 'right' }}>{formatCurrency(p.preco_venda)}</span>
                     <div style={{ minWidth: 0 }}>
@@ -733,7 +735,7 @@ export default function Produtos() {
             <div className="card desktop-row" style={{ padding: 0, overflow: 'hidden' }}>
               <div className="list-header" style={{
                 display: 'grid',
-                minWidth: '720px', gridTemplateColumns: COLUNAS_SERVICO, gap: '12px', alignItems: 'center',
+                minWidth: '690px', gridTemplateColumns: COLUNAS_SERVICO, gap: '12px', alignItems: 'center',
                 padding: '10px 20px',
                 borderBottom: '1px solid var(--c-22)',
                 fontSize: '10px', fontWeight: 600, color: 'var(--t-44)',
@@ -759,7 +761,7 @@ export default function Produtos() {
                   onClick={() => setServicoAbertoId(s.id)}
                   style={{
                     display: 'grid',
-                    minWidth: '720px', gridTemplateColumns: COLUNAS_SERVICO, gap: '12px',
+                    minWidth: '690px', gridTemplateColumns: COLUNAS_SERVICO, gap: '12px',
                     padding: '11px 20px',
                     borderBottom: i < servicos.length - 1 ? '1px solid var(--c-1f)' : 'none',
                     alignItems: 'center',
@@ -926,11 +928,11 @@ export default function Produtos() {
                 <SecaoForm titulo="Preço" />
                 {verCusto && (
                   <Campo rotulo="Preço de Custo">
-                    <input className="input" type="number" min={0} step={0.01} placeholder="0,00" value={prodForm.preco_custo} onChange={e => setProdForm(f => ({ ...f, preco_custo: e.target.value }))} />
+                    <InputMoeda className="input" placeholder="0,00" value={prodForm.preco_custo} onChange={e => setProdForm(f => ({ ...f, preco_custo: e.target.value }))} />
                   </Campo>
                 )}
                 <Campo rotulo="Preço de Venda *">
-                  <input className="input" type="number" min={0} step={0.01} placeholder="0,00" value={prodForm.preco_venda} onChange={e => setProdForm(f => ({ ...f, preco_venda: e.target.value }))} />
+                  <InputMoeda className="input" placeholder="0,00" value={prodForm.preco_venda} onChange={e => setProdForm(f => ({ ...f, preco_venda: e.target.value }))} />
                 </Campo>
                 {verCusto && (
                   <Campo rotulo="Margem">
@@ -979,7 +981,7 @@ export default function Produtos() {
                 <input className="input" placeholder="Ex: Cabelo, Barba..." value={servForm.categoria} onChange={e => setServForm(f => ({ ...f, categoria: e.target.value }))} />
               </Campo>
               <Campo rotulo={servForm.preco_na_venda ? 'Preço de referência' : 'Preço *'}>
-                <input className="input" type="number" min={0} step={0.01} placeholder={servForm.preco_na_venda ? 'opcional' : '0,00'} value={servForm.preco} onChange={e => setServForm(f => ({ ...f, preco: e.target.value }))} />
+                <InputMoeda className="input" placeholder={servForm.preco_na_venda ? 'opcional' : '0,00'} value={servForm.preco} onChange={e => setServForm(f => ({ ...f, preco: e.target.value }))} />
               </Campo>
               <Campo rotulo="Duração (min)">
                 <input className="input" type="number" min={5} step={5} placeholder="30" value={servForm.duracao_minutos} onChange={e => setServForm(f => ({ ...f, duracao_minutos: e.target.value }))} />

@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Plus, Receipt, ShoppingCart } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { formatCurrency } from '../lib/utils'
+import { formatCurrency, formatDate } from '../lib/utils'
+import { dataLocalISO } from '../lib/periodo'
 import ModalFormulario, { Campo } from './ui/ModalFormulario'
 import { Info, InfoGrade } from './ui/ModalDetalhe'
 import PagamentosEditor, { novaLinhaPagamento, pagamentosPayload, totalCobrado, validarPagamentos, type LinhaPagamento } from './vendas/PagamentosEditor'
@@ -11,6 +12,7 @@ import { useLoja } from '../hooks/useLoja'
 import AbrirCaixaRapido, { ehErroSemCaixa } from './AbrirCaixaRapido'
 import { carregarTaxas, TAXAS_VAZIAS, type TaxasLoja } from '../lib/taxas'
 import type { Agendamento } from '../types'
+import InputMoeda from './ui/InputMoeda'
 
 /**
  * "Gerar venda" do atendimento: registra a venda ali mesmo, com o serviço,
@@ -140,6 +142,11 @@ export default function VendaAgendamentoModal({ agendamento: ag, podeTirarComiss
           </button>
         </div>
       )}
+      {dataLocalISO(new Date(ag.data_hora)) > dataLocalISO() && (
+        <p className="aviso-info" style={{ marginBottom: '16px', fontSize: '12px' }}>
+          Este atendimento está marcado para <strong>{formatDate(new Date(ag.data_hora))}</strong>. A venda entra com a data de hoje ({formatDate(new Date())}).
+        </p>
+      )}
       <InfoGrade>
         <Info rotulo="Cliente">{ag.cliente?.nome ?? 'Sem cliente (Balcão)'}</Info>
         <Info rotulo="Horário">{quando}</Info>
@@ -149,8 +156,8 @@ export default function VendaAgendamentoModal({ agendamento: ag, podeTirarComiss
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 260px))', gap: '12px', marginTop: '16px' }}>
         <Campo rotulo={precoNaVenda ? 'Valor do serviço *' : 'Valor do serviço'}>
-          <input
-            className="input" type="number" min={0} step={0.01} inputMode="decimal"
+          <InputMoeda
+            className="input"
             placeholder={precoNaVenda ? 'Informe o valor' : '0,00'}
             value={valorTexto}
             onChange={e => { setValorTexto(e.target.value); setErro('') }}
@@ -158,8 +165,8 @@ export default function VendaAgendamentoModal({ agendamento: ag, podeTirarComiss
           />
         </Campo>
         <Campo rotulo="Custo do serviço">
-          <input
-            className="input" type="number" min={0} step={0.01} inputMode="decimal"
+          <InputMoeda
+            className="input"
             placeholder="0,00" title="Quanto custou fazer o serviço (ex.: material). Aparece nos relatórios de vendas."
             value={custoTexto}
             onChange={e => { setCustoTexto(e.target.value); setErro('') }}

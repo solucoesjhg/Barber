@@ -16,6 +16,7 @@ import ModalDetalhe, { Info, InfoGrade, SecaoDetalhe } from '../ui/ModalDetalhe'
 import ModalFormulario, { Campo, FormGrade } from '../ui/ModalFormulario'
 import type { CategoriaFinanceira, ContaPagar, ContaReceber, FormaPagamentoCadastro } from '../../types'
 import CampoBusca from '../ui/CampoBusca'
+import InputMoeda from '../ui/InputMoeda'
 
 export type TipoConta = 'pagar' | 'receber'
 
@@ -408,7 +409,7 @@ export default function ContasPagina({ tipo }: { tipo: TipoConta }) {
                   <input className="input" placeholder={cfg.placeholder} value={form.descricao} onChange={e => setForm(f => ({ ...f, descricao: e.target.value }))} />
                 </Campo>
                 <Campo rotulo="Valor total *">
-                  <input className="input" type="number" min={0} step={0.01} placeholder="0,00" value={form.valor} onChange={e => setForm(f => ({ ...f, valor: e.target.value }))} />
+                  <InputMoeda className="input" placeholder="0,00" value={form.valor} onChange={e => setForm(f => ({ ...f, valor: e.target.value }))} />
                 </Campo>
                 <Campo rotulo={cfg.pessoaRotulo}>
                   <CampoBusca
@@ -465,7 +466,7 @@ export default function ContasPagina({ tipo }: { tipo: TipoConta }) {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div className="field">
                   <label className="label">{cfg.valorLabel}</label>
-                  <input className="input" type="number" min={0} step={0.01} value={valorBaixa} onChange={e => setValorBaixa(e.target.value)} />
+                  <InputMoeda className="input" value={valorBaixa} onChange={e => setValorBaixa(e.target.value)} />
                 </div>
                 <div className="field">
                   <label className="label">Forma de pagamento</label>

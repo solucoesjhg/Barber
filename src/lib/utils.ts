@@ -6,10 +6,18 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatCurrency(value: number): string {
+  // Zero (ou -0 de arredondamento) nunca sai como "-R$ 0,00".
+  const v = Math.abs(value) < 0.005 ? 0 : value
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: 'BRL',
-  }).format(value)
+  }).format(v)
+}
+
+/** Percentual no padrão brasileiro: 54,8% (vírgula decimal). */
+export function formatPercent(value: number, casas = 1): string {
+  const v = Math.abs(value) < 0.5 * 10 ** -casas ? 0 : value
+  return `${v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })}%`
 }
 
 // Datas "YYYY-MM-DD" puras (coluna DATE do Postgres, sem hora/fuso)

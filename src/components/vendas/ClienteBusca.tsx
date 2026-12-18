@@ -91,7 +91,7 @@ export default function ClienteBusca({ nome, clienteId, onChange, placeholder = 
       <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
       <input
         className="input"
-        style={{ fontSize: '13px', paddingRight: clienteId ? '34px' : undefined }}
+        style={{ fontSize: '13px', paddingRight: clienteId ? '50px' : undefined }}
         placeholder={placeholder}
         value={nome}
         onChange={e => { onChange(e.target.value, null); setAberto(e.target.value.trim() !== ''); setMarcado(0) }}

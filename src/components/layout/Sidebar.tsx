@@ -17,6 +17,7 @@ import { useTema } from '../../hooks/useTema'
 import { initials } from '../../lib/utils'
 import { PAPEL_LABEL } from '../../lib/permissoes'
 import type { TelaId } from '../../types'
+import { carregarNomesUsuarios } from '../../lib/usuarios'
 
 const NAV_SUPER_ADMIN = [
   { to: '/empresas',     icon: Building2,       label: 'Empresas'      },
@@ -349,7 +350,13 @@ export default function Sidebar({ hidden }: { hidden: boolean }) {
     .filter(g => g.items.length > 0)
   const navigate = useNavigate()
   const location = useLocation()
-  const name = user?.email?.split('@')[0] ?? 'Usuário'
+  // Mesmo nome que aparece em "Registrada por" (nome cadastrado em Usuários; sem ele, o e-mail).
+  const [nomeCadastrado, setNomeCadastrado] = useState<string | null>(null)
+  useEffect(() => {
+    if (!user?.id) { setNomeCadastrado(null); return }
+    carregarNomesUsuarios().then(m => setNomeCadastrado(m[user.id] ?? null)).catch(() => undefined)
+  }, [user?.id])
+  const name = nomeCadastrado ?? user?.email?.split('@')[0] ?? 'Usuário'
   const ini = initials(name)
   const isSuperAdmin = papel === 'super_admin'
   const { nome: nomeLoja, logoUrl } = useLoja()

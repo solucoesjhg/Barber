@@ -9,6 +9,7 @@ import StatCard from '../components/ui/StatCard'
 import ModalFormulario, { Campo, FormGrade, SecaoForm } from '../components/ui/ModalFormulario'
 import type { PainelEmpresa } from '../types'
 import { mascaraCnpj, mascaraTelefone } from '../lib/mascaras'
+import InputMoeda from '../components/ui/InputMoeda'
 
 const FORM_INICIAL = {
   nome: '', cnpj: '', telefone: '', email: '', responsavel: '', cidade: '',
@@ -290,7 +291,7 @@ export default function Empresas() {
                 <input className="input" placeholder="Ex: Básico" value={form.plano} onChange={set('plano')} />
               </Campo>
               <Campo rotulo="Mensalidade (R$)">
-                <input className="input" type="number" min={0} step={0.01} placeholder="0,00" value={form.valor_mensalidade} onChange={set('valor_mensalidade')} />
+                <InputMoeda className="input" placeholder="0,00" value={form.valor_mensalidade} onChange={set('valor_mensalidade')} />
               </Campo>
               <Campo rotulo="Dia de vencimento">
                 <input className="input" type="number" min={1} max={28} value={form.dia_vencimento} onChange={set('dia_vencimento')} />

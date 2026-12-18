@@ -23,12 +23,14 @@ import { useSelecao } from '../hooks/useSelecao'
 import { COLUNAS_PRODUTO } from '../lib/produtos'
 import type { Agendamento, Comanda, ItemComanda, PagamentoMetodo, Produto, Profissional, Servico } from '../types'
 import CampoBusca from '../components/ui/CampoBusca'
+import { dataLocalISO } from '../lib/periodo'
+import InputMoeda from '../components/ui/InputMoeda'
 
 
 const STATUS_LABEL: Record<string, string> = { fechada: 'Fechada', cancelada: 'Cancelada', aberta: 'Aberta' }
 const STATUS_CLASS: Record<string, string> = { fechada: 'badge badge-done', cancelada: 'badge badge-canceled', aberta: 'badge badge-pending' }
 
-const COLUNAS_LISTA = '22px minmax(200px, 1fr) 150px 120px 84px 110px'
+const COLUNAS_LISTA = '22px minmax(160px, 1fr) minmax(100px, 150px) 116px 80px 104px'
 
 function uid() { return Math.random().toString(36).slice(2) }
 
@@ -48,7 +50,7 @@ type ItemCatalogo =
   | { tipo: 'servico'; dado: Servico }
   | { tipo: 'produto'; dado: Produto }
 
-interface OrigemAgenda { id: string; descricao: string; clienteId: string | null }
+interface OrigemAgenda { id: string; descricao: string; clienteId: string | null; /** Dia do atendimento (YYYY-MM-DD): a Agenda volta nele. */ dia?: string }
 
 
 /** Quantos atalhos de produto/serviço a tela de venda mostra sem busca. */
@@ -199,7 +201,7 @@ export default function Vendas() {
         if (err || !data) { setError('Agendamento não encontrado.'); return }
         const ag = data as Agendamento
         const quando = new Date(ag.data_hora).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-        setOrigemAgenda({ id: ag.id, descricao: `${ag.servico?.nome ?? 'Atendimento'} · ${quando}`, clienteId: ag.cliente_id ?? null })
+        setOrigemAgenda({ id: ag.id, descricao: `${ag.servico?.nome ?? 'Atendimento'} · ${quando}`, clienteId: ag.cliente_id ?? null, dia: dataLocalISO(new Date(ag.data_hora)) })
         setClienteNome(ag.cliente?.nome ?? '')
         setClienteId(ag.cliente_id ?? null)
         setProfissionalId(ag.profissional_id ?? '')
@@ -406,10 +408,14 @@ export default function Vendas() {
     setError('')
   }
 
+  // Volta para a Agenda no dia do atendimento (não no dia de hoje).
+  const rotaAgenda = (o: OrigemAgenda | null) => (o?.dia ? `/agenda?dia=${o.dia}` : '/agenda')
+
   function sairDaVenda() {
     const voltarAgenda = !!origemAgenda
+    const rota = rotaAgenda(origemAgenda)
     limparVenda()
-    if (voltarAgenda) navigate('/agenda')
+    if (voltarAgenda) navigate(rota)
     else setModo('lista')
   }
 
@@ -598,6 +604,7 @@ export default function Vendas() {
 
   function concluir(mensagem: string) {
     const voltarAgenda = !!origemAgenda
+    const rota = rotaAgenda(origemAgenda)
     setShowPayModal(false)
     limparVenda()
     setDone(mensagem)
@@ -605,7 +612,7 @@ export default function Vendas() {
     carregarProdutos()
     carregarVendas()
     carregarAbertas()
-    if (voltarAgenda) navigate('/agenda')
+    if (voltarAgenda) navigate(rota)
     else setModo('lista')
   }
 
@@ -696,7 +703,7 @@ export default function Vendas() {
 
         <div className="card desktop-row" style={{ padding: 0, overflow: 'hidden' }}>
           <div className="list-header" style={{
-            display: 'grid', minWidth: '680px', gridTemplateColumns: COLUNAS_LISTA, gap: '12px',
+            display: 'grid', minWidth: '690px', gridTemplateColumns: COLUNAS_LISTA, gap: '12px',
             padding: '10px 20px', borderBottom: '1px solid var(--c-22)', alignItems: 'center',
             fontSize: '10px', fontWeight: 600, color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.1em',
             background: 'var(--header-bg)',
@@ -720,7 +727,7 @@ export default function Vendas() {
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: Math.min(i, 20) * 0.02 }}
               onClick={() => setVendaSelecionadaId(v.id)}
               style={{
-                display: 'grid', minWidth: '680px', gridTemplateColumns: COLUNAS_LISTA, gap: '12px',
+                display: 'grid', minWidth: '690px', gridTemplateColumns: COLUNAS_LISTA, gap: '12px',
                 padding: '12px 20px', alignItems: 'center',
                 borderBottom: i < vendasFiltradas.length - 1 ? '1px solid var(--c-1f)' : 'none',
               }}
@@ -953,6 +960,11 @@ export default function Vendas() {
               <span className="texto-cortado">Agenda: {origemAgenda.descricao}</span>
             </p>
           )}
+          {origemAgenda?.dia && origemAgenda.dia > dataLocalISO() && (
+            <p style={{ fontSize: '11px', color: '#f59e0b', marginTop: '4px' }}>
+              Atendimento de outro dia: a venda entra com a data de hoje.
+            </p>
+          )}
           <ClienteBusca nome={clienteNome} clienteId={clienteDaVenda} onChange={(n, id) => { setClienteNome(n); setClienteId(id) }} />
           {comandaDoCliente && (
             <div className="aviso-info" style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '12px' }}>
@@ -1001,8 +1013,7 @@ export default function Vendas() {
                   {item.tipo === 'servico' ? (
                     <label className="pdv-item-preco" title="Valor do serviço nesta venda">
                       <span>Valor R$</span>
-                      <input
-                        type="number" min={0} step={0.01} inputMode="decimal"
+                      <InputMoeda
                         aria-label={`Valor de ${item.nome}`}
                         placeholder={item.preco_na_venda ? 'Valor *' : '0,00'}
                         value={item.preco_unitario > 0 || !item.preco_na_venda ? item.preco_unitario : ''}
@@ -1014,8 +1025,7 @@ export default function Vendas() {
                   {item.tipo === 'servico' && (
                     <label className="pdv-item-preco" title="Quanto custou fazer o serviço (ex.: material). Aparece nos relatórios de vendas.">
                       <span>Custo R$</span>
-                      <input
-                        type="number" min={0} step={0.01} inputMode="decimal"
+                      <InputMoeda
                         aria-label={`Custo de ${item.nome}`} placeholder="0,00"
                         value={item.custo_servico ?? ''}
                         onChange={e => mudarCustoItem(item.id, e.target.value)}
@@ -1126,14 +1136,16 @@ export default function Vendas() {
         {showPayModal && (
           <motion.div
             className="modal-overlay"
-            style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'var(--overlay)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
+            // Preso no alto (não centralizado): escolher Crédito/Parcelado aumenta o
+            // conteúdo e o modal não "pula" para cima embaixo do cursor.
+            style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'var(--overlay)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: 'min(10vh, 72px) 16px 16px' }}
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           >
             <motion.div
               ref={modalRef}
               className="card"
               // Cabe na tela mesmo com zoom ou janela baixa: rola por dentro.
-              style={{ width: '100%', maxWidth: 'min(780px, 94vw)', padding: '22px 26px', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto' }}
+              style={{ width: '100%', maxWidth: 'min(780px, 94vw)', padding: '22px 26px', maxHeight: 'calc(100dvh - min(10vh, 72px) - 16px)', overflowY: 'auto' }}
               initial={{ scale: 0.95, y: 16 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 16 }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>

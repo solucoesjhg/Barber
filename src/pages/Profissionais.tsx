@@ -8,6 +8,7 @@ import ModalDetalhe, { Info, InfoGrade, SecaoDetalhe } from '../components/ui/Mo
 import ModalFormulario, { Campo, FormGrade } from '../components/ui/ModalFormulario'
 import type { Profissional } from '../types'
 import { exibirDocumento, exibirTelefone, mascaraCpfCnpj, mascaraTelefone } from '../lib/mascaras'
+import InputMoeda from '../components/ui/InputMoeda'
 
 const FORM_INICIAL = { nome: '', especialidade: '', comissao_percentual: '50', telefone: '', email: '', documento: '', valor_fixo: '' }
 
@@ -305,7 +306,7 @@ export default function Profissionais() {
                 <input className="input" type="number" min={0} max={100} value={form.comissao_percentual} onChange={e => setForm(f => ({ ...f, comissao_percentual: e.target.value }))} />
               </Campo>
               <Campo rotulo="Valor fixo (R$)">
-                <input className="input" type="number" min={0} step={0.01} placeholder="opcional" value={form.valor_fixo} onChange={e => setForm(f => ({ ...f, valor_fixo: e.target.value }))} />
+                <InputMoeda className="input" placeholder="opcional" value={form.valor_fixo} onChange={e => setForm(f => ({ ...f, valor_fixo: e.target.value }))} />
               </Campo>
               <Campo rotulo="Documento (CPF)">
                 <input className="input" placeholder="000.000.000-00" inputMode="numeric" value={form.documento} onChange={e => setForm(f => ({ ...f, documento: mascaraCpfCnpj(e.target.value) }))} />

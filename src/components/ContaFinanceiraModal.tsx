@@ -3,6 +3,7 @@ import { Landmark } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import ModalFormulario, { Campo, FormGrade } from './ui/ModalFormulario'
 import type { ContaFinanceira } from '../types'
+import InputMoeda from './ui/InputMoeda'
 
 export default function ContaFinanceiraModal({ conta, onClose, onSaved }: {
   conta: ContaFinanceira | null
@@ -61,7 +62,7 @@ export default function ContaFinanceiraModal({ conta, onClose, onSaved }: {
         </Campo>
         {!conta && (
           <Campo rotulo="Saldo inicial (opcional)">
-            <input className="input" type="number" min={0} step={0.01} placeholder="0,00" value={saldoInicial} onChange={e => setSaldoInicial(e.target.value)} />
+            <InputMoeda className="input" placeholder="0,00" value={saldoInicial} onChange={e => setSaldoInicial(e.target.value)} />
           </Campo>
         )}
       </FormGrade>

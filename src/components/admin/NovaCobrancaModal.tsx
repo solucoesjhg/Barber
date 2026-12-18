@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase'
 import { dataLocalISO } from '../../lib/periodo'
 import { inicioDoMes } from '../../lib/mensalidades'
 import ModalFormulario, { Campo, FormGrade } from '../ui/ModalFormulario'
+import InputMoeda from '../ui/InputMoeda'
 
 /**
  * Lança uma cobrança para uma loja: a mensalidade de um mês (uma por
@@ -100,7 +101,7 @@ export default function NovaCobrancaModal({ empresaId, empresas, valorPadrao, di
           </Campo>
         )}
         <Campo rotulo="Valor (R$) *">
-          <input className="input" type="number" min={0} step={0.01} placeholder="0,00" value={form.valor} onChange={e => setForm(f => ({ ...f, valor: e.target.value }))} />
+          <InputMoeda className="input" placeholder="0,00" value={form.valor} onChange={e => setForm(f => ({ ...f, valor: e.target.value }))} />
         </Campo>
         <Campo rotulo="Vencimento *">
           <input className="input" type="date" value={form.vencimento} onChange={e => setForm(f => ({ ...f, vencimento: e.target.value }))} />

@@ -7,6 +7,7 @@ import { dataLocalISO } from '../../lib/periodo'
 import { FORMAS_RECEBIMENTO, SITUACAO_CLASSE, SITUACAO_LABEL, rotuloCompetencia, situacaoMensalidade } from '../../lib/mensalidades'
 import ModalFormulario, { Campo, FormGrade } from '../ui/ModalFormulario'
 import type { Mensalidade } from '../../types'
+import InputMoeda from '../ui/InputMoeda'
 
 /**
  * Mensalidades das lojas (painel ADM): receber (marca paga com data,
@@ -137,7 +138,7 @@ export default function MensalidadesLista({ mensalidades, mostrarEmpresa = false
                 <input className="input" type="date" value={form.pago_em} onChange={e => setForm(f => ({ ...f, pago_em: e.target.value }))} />
               </Campo>
               <Campo rotulo="Valor recebido (R$) *">
-                <input className="input" type="number" min={0} step={0.01} value={form.valor_pago} onChange={e => setForm(f => ({ ...f, valor_pago: e.target.value }))} />
+                <InputMoeda className="input" value={form.valor_pago} onChange={e => setForm(f => ({ ...f, valor_pago: e.target.value }))} />
               </Campo>
               <Campo rotulo="Forma">
                 <select className="input" value={form.forma} onChange={e => setForm(f => ({ ...f, forma: e.target.value }))}>
