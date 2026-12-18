@@ -708,7 +708,7 @@ export default function Relatorios() {
                   total={[`${produtosSemVenda.length} produtos`, produtosSemVenda.reduce((s, p) => s + Number(p.estoque_atual), 0)]} />
                 <Titulo>Movimentações recentes</Titulo>
                 <Tabela colunas={['Produto', 'Tipo', 'Qtd', 'Quando']} vazio="Nenhuma movimentação no período."
-                  linhas={movimentacoes.slice(0, 20).map((m: any) => [m.produto?.nome ?? '—', MOVIMENTO_LABEL[m.tipo] ?? m.tipo, m.quantidade, formatDate(m.created_at)])} />
+                  linhas={movimentacoes.slice(0, 20).map((m: any) => [m.produto?.nome ?? '—', m.referencia_tipo === 'cadastro' ? 'Estoque inicial' : MOVIMENTO_LABEL[m.tipo] ?? m.tipo, m.quantidade, formatDate(m.created_at)])} />
               </>
             )}
 
