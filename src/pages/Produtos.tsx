@@ -239,7 +239,17 @@ export default function Produtos() {
       const { data, error: err } = await supabase.from('produtos').insert({ ...payload, ativo: true }).select(COLUNAS_PRODUTO).single()
       if (err) { setError(err.message); setSaving(false); return }
       if (data) setProdutos(prev => [...prev, { ...(data as unknown as Produto), preco_custo: custo() }])
-
+      // O estoque informado no cadastro entra no histórico como movimentação de entrada
+      // (aparece em Relatórios > Produtos > Movimentações). Com isso o produto passa a
+      // ter movimento e, como qualquer outro, só pode ser inativado, não excluído.
+      const qtdInicial = Number(payload.estoque_atual) || 0
+      if (data && qtdInicial > 0) {
+        const { error: errMov } = await supabase.from('movimentacoes_estoque').insert({
+          produto_id: (data as unknown as Produto).id, tipo: 'entrada', quantidade: qtdInicial,
+          motivo: 'Estoque inicial (cadastro do produto)', referencia_tipo: 'cadastro',
+        })
+        if (errMov) window.alert(`O produto foi salvo, mas o estoque inicial não entrou no histórico de movimentações: ${errMov.message}`)
+      }
     }
     fecharModalProd(); setSaving(false)
   }
@@ -941,7 +951,12 @@ export default function Produtos() {
                 )}
 
                 <SecaoForm titulo="Estoque" />
-                <Campo rotulo="Estoque Atual">
+                <Campo
+                  rotulo="Estoque Atual"
+                  ajuda={!editProdId && Number(prodForm.estoque_atual) > 0
+                    ? 'Entra no histórico como estoque inicial. Depois disso o produto não pode ser excluído, só inativado.'
+                    : undefined}
+                >
                   <input className="input" type="number" min={0} placeholder="0" value={prodForm.estoque_atual} onChange={e => setProdForm(f => ({ ...f, estoque_atual: e.target.value }))} />
                 </Campo>
                 {controlaEstoqueMinimo && (
