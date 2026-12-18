@@ -1634,3 +1634,10 @@ fieldset:disabled .cfg-chave { cursor: default; opacity: .6; }
   /* Abas (Comissões, Usuários…): quebram em vez de esconder a última */
   .perm-abas { flex-wrap: wrap; overflow: visible; }
 }
+
+
+/* iPhone: campo com fonte menor que 16px faz o Safari dar zoom sozinho ao tocar
+   (e ao preencher com Face ID). No celular, todo campo de digitação usa 16px. */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; }
+}
