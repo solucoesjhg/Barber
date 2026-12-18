@@ -22,6 +22,7 @@ import StatCard from '../components/ui/StatCard'
 import BarraSelecao, { ItemSelecao } from '../components/ui/BarraSelecao'
 import type { MovimentoCaixa, ContaFinanceira } from '../types'
 import { carregarNomesUsuarios } from '../lib/usuarios'
+import InputMoeda from '../components/ui/InputMoeda'
 
 const CATEGORIA_LABEL: Record<string, string> = {
   venda: 'Venda', sangria: 'Sangria', suprimento: 'Suprimento', capital_inicial: 'Saldo inicial',
@@ -488,7 +489,7 @@ export default function Financeiro() {
                 </select>
               </Campo>
               <Campo rotulo="Valor (R$) *">
-                <input className="input" type="number" min={0} step={0.01} placeholder="0,00" value={form.valor} onChange={e => setForm(f => ({ ...f, valor: e.target.value }))} />
+                <InputMoeda className="input" placeholder="0,00" value={form.valor} onChange={e => setForm(f => ({ ...f, valor: e.target.value }))} />
               </Campo>
               <Campo rotulo="Descrição *" span="total">
                 <input className="input" placeholder="Descrição do lançamento" value={form.descricao} onChange={e => setForm(f => ({ ...f, descricao: e.target.value }))} />
@@ -533,7 +534,7 @@ export default function Financeiro() {
                 </select>
               </Campo>
               <Campo rotulo="Valor (R$) *">
-                <input className="input" type="number" min={0} step={0.01} placeholder="0,00" value={transf.valor} onChange={e => setTransf(t => ({ ...t, valor: e.target.value }))} />
+                <InputMoeda className="input" placeholder="0,00" value={transf.valor} onChange={e => setTransf(t => ({ ...t, valor: e.target.value }))} />
               </Campo>
               <Campo rotulo="Observação">
                 <input className="input" placeholder="Ex: depósito do dia" value={transf.descricao} onChange={e => setTransf(t => ({ ...t, descricao: e.target.value }))} />

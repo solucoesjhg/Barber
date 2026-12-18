@@ -10,6 +10,7 @@ import type { ContaFinanceira, Fornecedor, Produto, ProdutoCategoria } from '../
 import CampoBusca, { JanelaBusca } from './ui/CampoBusca'
 import { MoreHorizontal } from 'lucide-react'
 import { createPortal } from 'react-dom'
+import InputMoeda from './ui/InputMoeda'
 
 // Sugestão padrão de preço à vista: 80% de lucro em cima do valor pago
 // por peça (não em cima do custo já rateado com frete/despesa — é só
@@ -339,12 +340,12 @@ export default function EntradaProdutosModal({ produtos, onClose, onSuccess }: {
                         className="input" style={{ flex: '1 1 70px', minWidth: '70px' }} type="number" min={1} placeholder="Qtd"
                         value={item.quantidade} onChange={e => updateItem(item.id, { quantidade: e.target.value })}
                       />
-                      <input
-                        className="input" style={{ flex: '1 1 100px', minWidth: '90px' }} type="number" min={0} step={0.01} placeholder="Vlr pago"
+                      <InputMoeda
+                        className="input" style={{ flex: '1 1 100px', minWidth: '90px' }} placeholder="Vlr pago"
                         value={item.valorPago} onChange={e => updateValorPago(item.id, e.target.value)}
                       />
-                      <input
-                        className="input" style={{ flex: '1 1 100px', minWidth: '90px' }} type="number" min={0} step={0.01} placeholder="Preço à vista"
+                      <InputMoeda
+                        className="input" style={{ flex: '1 1 100px', minWidth: '90px' }} placeholder="Preço à vista"
                         value={item.precoVista} onChange={e => updateItem(item.id, { precoVista: e.target.value, precoVistaAuto: false })}
                       />
                       {!item.precoVistaAuto && (
@@ -370,15 +371,15 @@ export default function EntradaProdutosModal({ produtos, onClose, onSuccess }: {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '14px' }}>
               <div className="field" style={{ flex: '1 1 130px' }}>
                 <label className="label">Frete</label>
-                <input className="input" type="number" min={0} step={0.01} placeholder="0,00" value={frete} onChange={e => setFrete(e.target.value)} />
+                <InputMoeda className="input" placeholder="0,00" value={frete} onChange={e => setFrete(e.target.value)} />
               </div>
               <div className="field" style={{ flex: '1 1 130px' }}>
                 <label className="label">Despesas</label>
-                <input className="input" type="number" min={0} step={0.01} placeholder="0,00" value={despesas} onChange={e => setDespesas(e.target.value)} />
+                <InputMoeda className="input" placeholder="0,00" value={despesas} onChange={e => setDespesas(e.target.value)} />
               </div>
               <div className="field" style={{ flex: '1 1 130px' }}>
                 <label className="label">Desconto</label>
-                <input className="input" type="number" min={0} step={0.01} placeholder="0,00" value={desconto} onChange={e => setDesconto(e.target.value)} />
+                <InputMoeda className="input" placeholder="0,00" value={desconto} onChange={e => setDesconto(e.target.value)} />
               </div>
             </div>
 

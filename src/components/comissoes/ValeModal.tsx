@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase'
 import { dataLocalISO } from '../../lib/periodo'
 import ModalFormulario, { Campo, FormGrade } from '../ui/ModalFormulario'
 import CampoBusca from '../ui/CampoBusca'
+import InputMoeda from '../ui/InputMoeda'
 
 /**
  * Vale (adiantamento) para o profissional: sai do caixa ou da conta na
@@ -57,7 +58,7 @@ export default function ValeModal({ profissionais, profissionalId, onClose, onSa
           />
         </Campo>
         <Campo rotulo="Valor (R$) *">
-          <input className="input" type="number" min={0} step={0.01} inputMode="decimal" placeholder="0,00" value={form.valor} onChange={e => setForm(f => ({ ...f, valor: e.target.value }))} />
+          <InputMoeda className="input" placeholder="0,00" value={form.valor} onChange={e => setForm(f => ({ ...f, valor: e.target.value }))} />
         </Campo>
         <Campo rotulo="Data">
           <input className="input" type="date" value={form.data} onChange={e => setForm(f => ({ ...f, data: e.target.value }))} />

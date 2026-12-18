@@ -1495,3 +1495,63 @@ fieldset:disabled .cfg-chave { cursor: default; opacity: .6; }
   .agenda-visao-btn { flex: 1; justify-content: center; }
   .grade-ag-borda { height: 12px; }
 }
+
+/* ── Ajustes da rodada de testes (dez/2026) ─────────────────── */
+
+/* Telas médias (notebook, ou navegador com painel lateral aberto): menos
+   respiro nas laterais para as listas caberem sem rolar de lado. */
+@media (min-width: 769px) and (max-width: 1200px) {
+  .page { padding: 28px 20px; }
+}
+
+/* Botão de texto discreto ("Ver agenda", etc.) */
+.link-discreto { color: var(--t-55); }
+.link-discreto:hover { color: var(--c-fff); }
+
+/* Dashboard: escolher o que mostrar */
+.dashboard-personalizar {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 30;
+  width: 300px; max-width: calc(100vw - 32px);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: 0 16px 40px rgba(0,0,0,.35); padding: 12px;
+}
+.dashboard-personalizar-titulo { font-size: 10px; font-weight: 600; color: var(--t-44); text-transform: uppercase; letter-spacing: .1em; padding: 2px 6px 8px; }
+.dashboard-personalizar-item {
+  display: flex; align-items: flex-start; gap: 10px; padding: 8px 6px; border-radius: 8px; cursor: pointer;
+}
+.dashboard-personalizar-item:hover { background: rgba(var(--ink), .04); }
+.dashboard-personalizar-item input { margin-top: 2px; flex-shrink: 0; }
+.dashboard-personalizar-item span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dashboard-personalizar-item strong { font-size: 13px; font-weight: 500; color: var(--c-fff); }
+.dashboard-personalizar-item small { font-size: 11px; color: var(--t-55); line-height: 1.35; }
+.dashboard-personalizar-rodape { font-size: 11px; color: var(--t-44); padding: 8px 6px 2px; border-top: 1px solid var(--c-1f); margin-top: 6px; }
+
+/* Agenda: barra de rolagem não "come" a última coluna nem desalinha o cabeçalho */
+.agenda-grade-rolagem { scrollbar-gutter: stable; }
+
+/* Reserva o espaço da barra de rolagem: a tela não "pula" 5px entre páginas com e sem rolagem. */
+html { scrollbar-gutter: stable; }
+
+/* Dentro de formulário (ex.: Novo Agendamento) o campo Cliente alinha com os vizinhos;
+   o respiro de cima só vale no painel da comanda. */
+.form-grade .cliente-busca { margin-top: 0; }
+
+/* Comanda (PDV): em telas baixas a lista de itens não some entre o cabeçalho e o
+   rodapé — ela mantém uma altura mínima e o painel inteiro rola. */
+@media (min-width: 769px) {
+  .pdv-cart { overflow-y: auto !important; }
+  .pdv-cart-items { min-height: 170px; flex-shrink: 0 !important; flex-grow: 1; }
+}
+.pdv-item-preco > span { width: 52px; flex-shrink: 0; white-space: nowrap; }
+.pdv-item-preco input { flex: 1 1 auto; min-width: 0; max-width: 120px; }
+
+/* Forma de pagamento: escolha única com bolinha (rádio) */
+.opcao-radio .opcao-caixa { border-radius: 50%; }
+.opcao-radio.marcada .opcao-caixa { background: transparent; border: 5px solid var(--c-fff); }
+
+/* Troco (pagamento só em dinheiro) */
+.pagamento-troco { order: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: end;
+  padding: 12px; border: 1px dashed var(--c-2a); border-radius: var(--radius); }
+.pagamento-troco-valor { display: flex; flex-direction: column; gap: 4px; padding-bottom: 8px; }
+.pagamento-troco-valor span { font-size: 11px; color: var(--t-55); text-transform: uppercase; letter-spacing: .06em; }
+.pagamento-troco-valor strong { font-size: 18px; color: var(--c-fff); }

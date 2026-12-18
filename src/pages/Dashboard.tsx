@@ -1,9 +1,12 @@
-import { useEffect, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Calendar, Users, DollarSign, TrendingUp, TrendingDown, Wallet, Plus, Clock, ChevronRight } from 'lucide-react'
+import { Calendar, Users, DollarSign, TrendingUp, TrendingDown, Wallet, Plus, Clock, ChevronRight, SlidersHorizontal } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { formatCurrency } from '../lib/utils'
+import { dataLocalISO, intervaloMes } from '../lib/periodo'
+import { carregarCaixaAberto, resumoCaixa } from '../lib/caixa'
+import { useAuth } from '../hooks/useAuth'
 import { usePermissoes } from '../hooks/usePermissoes'
 import { usePerfil } from '../hooks/usePerfil'
 import PainelProfissional from '../components/dashboard/PainelProfissional'
@@ -25,6 +28,27 @@ const STATUS_CLASS: Record<string, string> = {
 
 interface RankItem { nome: string; total: number }
 
+/* Blocos do dashboard que cada usuário liga e desliga (fica salvo no navegador).
+   Por padrão só o resumo do dia e a agenda aparecem; os números financeiros
+   ficam ocultos até a pessoa escolher mostrar. */
+type SecaoId = 'resumo' | 'financeiro' | 'rankings' | 'agenda'
+const SECOES: { id: SecaoId; rotulo: string; dica: string }[] = [
+  { id: 'resumo',     rotulo: 'Resumo do dia',          dica: 'Agendamentos, concluídos e faturamento de hoje' },
+  { id: 'financeiro', rotulo: 'Financeiro do mês',      dica: 'Faturamento, despesas, lucro, contas e gaveta' },
+  { id: 'rankings',   rotulo: 'Mais vendidos do mês',   dica: 'Serviços e profissionais que mais faturaram' },
+  { id: 'agenda',     rotulo: 'Agenda de hoje',         dica: 'Lista dos atendimentos do dia' },
+]
+const SECOES_PADRAO: Record<SecaoId, boolean> = { resumo: true, financeiro: false, rankings: false, agenda: true }
+const chaveSecoes = (usuario?: string) => `barber-dashboard-secoes:${usuario ?? 'anon'}`
+
+function lerSecoes(usuario?: string): Record<SecaoId, boolean> {
+  try {
+    const salvo = localStorage.getItem(chaveSecoes(usuario))
+    if (salvo) return { ...SECOES_PADRAO, ...JSON.parse(salvo) }
+  } catch { /* sem localStorage: usa o padrão */ }
+  return { ...SECOES_PADRAO }
+}
+
 function handleGlowMove(e: MouseEvent<HTMLDivElement>) {
   const rect = e.currentTarget.getBoundingClientRect()
   e.currentTarget.style.setProperty('--mx', `${((e.clientX - rect.left) / rect.width) * 100}%`)
@@ -35,9 +59,35 @@ export default function Dashboard() {
   const navigate = useNavigate()
   const { podeVer, podeEditar, podeVerCard } = usePermissoes()
   const { profissionalId } = usePerfil()
+  const { user } = useAuth()
   const [agenda, setAgenda] = useState<Agendamento[]>([])
   const [loading, setLoading] = useState(true)
-  const [financeiro, setFinanceiro] = useState({ faturamentoMes: 0, despesasMes: 0, aReceber: 0, aPagar: 0, saldoCaixa: 0, caixaAberto: false })
+  const [financeiro, setFinanceiro] = useState({ faturamentoMes: 0, despesasMes: 0, lucroMes: null as number | null, aReceber: 0, aPagar: 0, saldoCaixa: 0, caixaAberto: false })
+  const [faturamentoHoje, setFaturamentoHoje] = useState(0)
+  const [secoes, setSecoes] = useState<Record<SecaoId, boolean>>(() => lerSecoes())
+  const [personalizando, setPersonalizando] = useState(false)
+  const personalizarRef = useRef<HTMLDivElement>(null)
+
+  // As escolhas são por usuário: recarrega quando o login é conhecido.
+  useEffect(() => { setSecoes(lerSecoes(user?.id)) }, [user?.id])
+
+  function alternarSecao(id: SecaoId) {
+    setSecoes(prev => {
+      const next = { ...prev, [id]: !prev[id] }
+      try { localStorage.setItem(chaveSecoes(user?.id), JSON.stringify(next)) } catch { /* ignora */ }
+      return next
+    })
+  }
+
+  // Fecha o painel de personalizar ao clicar fora ou apertar Esc.
+  useEffect(() => {
+    if (!personalizando) return
+    const fora = (e: globalThis.MouseEvent) => { if (!personalizarRef.current?.contains(e.target as Node)) setPersonalizando(false) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setPersonalizando(false) }
+    document.addEventListener('mousedown', fora)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('mousedown', fora); document.removeEventListener('keydown', esc) }
+  }, [personalizando])
   const [topServicos, setTopServicos] = useState<RankItem[]>([])
   const [topProfissionais, setTopProfissionais] = useState<RankItem[]>([])
 
@@ -46,7 +96,8 @@ export default function Dashboard() {
   const dataStr = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
 
   useEffect(() => {
-    const today = new Date().toISOString().split('T')[0]
+    // Dia de hoje no fuso local (toISOString é UTC e, depois das 21h, já seria amanhã).
+    const today = dataLocalISO()
     supabase
       .from('agendamentos')
       .select('*, cliente:clientes(*), profissional:profissionais(*), servico:servicos(*)')
@@ -58,7 +109,19 @@ export default function Dashboard() {
         setLoading(false)
       })
 
-    const primeiroDiaMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0]
+    const mes = intervaloMes()
+    const primeiroDiaMes = mes.inicio
+
+    // Faturamento de hoje = vendas fechadas hoje (serviços e produtos, já com desconto).
+    supabase.from('comandas').select('total').eq('status', 'fechada').eq('data', today)
+      .then(({ data }) => setFaturamentoHoje(((data ?? []) as { total: number }[]).reduce((s, c) => s + Number(c.total), 0)))
+
+    // Lucro do mês igual ao da DRE (desconta CMV, comissões, taxas e despesas).
+    supabase.rpc('calcular_dre', { p_inicio: mes.inicio, p_fim: mes.fim })
+      .then(({ data, error }) => {
+        if (error || !data) return
+        setFinanceiro(f => ({ ...f, lucroMes: Number((data as { resultado_operacional: number }).resultado_operacional) }))
+      })
 
     // Transferência entre contas não é faturamento nem despesa.
     supabase.from('movimentos_caixa').select('tipo, valor').gte('data', primeiroDiaMes).neq('categoria', 'transferencia')
@@ -80,18 +143,10 @@ export default function Dashboard() {
         setFinanceiro(f => ({ ...f, aPagar: total }))
       })
 
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      if (!user) return
-      supabase.from('sessoes_caixa').select('*').eq('status', 'aberto').order('aberto_em').limit(1).maybeSingle()
-        .then(async ({ data: sessao }) => {
-          if (!sessao) { setFinanceiro(f => ({ ...f, caixaAberto: false })); return }
-          const { data: movs } = await supabase.from('movimentos_caixa').select('tipo, valor').eq('sessao_caixa_id', sessao.id)
-          const rows = (movs ?? []) as { tipo: string; valor: number }[]
-          const saldo = sessao.valor_inicial
-            + rows.filter(r => r.tipo === 'entrada').reduce((s, r) => s + r.valor, 0)
-            - rows.filter(r => r.tipo === 'saida').reduce((s, r) => s + r.valor, 0)
-          setFinanceiro(f => ({ ...f, saldoCaixa: saldo, caixaAberto: true }))
-        })
+    // Mesmo número da gaveta (atalho Caixa): só o dinheiro; Pix e cartão vão para a conta.
+    carregarCaixaAberto().then(({ sessao, movimentos }) => {
+      if (!sessao) { setFinanceiro(f => ({ ...f, caixaAberto: false })); return }
+      setFinanceiro(f => ({ ...f, saldoCaixa: resumoCaixa(sessao, movimentos).dinheiroGaveta, caixaAberto: true }))
     })
 
     // Banco sem a coluna de desconto: busca sem ela.
@@ -121,9 +176,6 @@ export default function Dashboard() {
   const confirmados = agenda.filter(a => a.status === 'confirmado').length
   const concluidos  = agenda.filter(a => a.status === 'concluido').length
   const cancelados  = agenda.filter(a => a.status === 'cancelado' || a.status === 'nao_compareceu').length
-  const faturamentoHoje = agenda
-    .filter(a => a.status === 'concluido')
-    .reduce((sum, a) => sum + (a.valor ?? a.servico?.preco ?? 0), 0)
 
   // Cada usuário vê só os cards liberados em Usuários → Permissões → Dashboard.
   const stats = ([
@@ -139,10 +191,10 @@ export default function Dashboard() {
   const statsFinanceiro = ([
     { card: 'faturamento_mes', label: 'Faturamento (mês)', value: formatCurrency(financeiro.faturamentoMes), icon: TrendingUp, to: '/relatorios', tela: 'financeiro' },
     { card: 'despesas_mes', label: 'Despesas (mês)', value: formatCurrency(financeiro.despesasMes),    icon: TrendingDown, to: '/financeiro', tela: 'financeiro' },
-    { card: 'lucro_estimado', label: 'Lucro estimado', value: formatCurrency(financeiro.faturamentoMes - financeiro.despesasMes), icon: DollarSign, to: '/dre', tela: 'financeiro' },
+    { card: 'lucro_estimado', label: 'Lucro (mês)', value: formatCurrency(financeiro.lucroMes ?? financeiro.faturamentoMes - financeiro.despesasMes), icon: DollarSign, to: '/dre', tela: 'financeiro' },
     { card: 'a_receber', label: 'A Receber', value: formatCurrency(financeiro.aReceber), icon: TrendingUp, to: '/contas-receber', tela: 'contas_receber' },
     { card: 'a_pagar', label: 'A Pagar', value: formatCurrency(financeiro.aPagar),   icon: TrendingDown, to: '/contas-pagar', tela: 'contas_pagar' },
-    { card: 'saldo_caixa', label: 'Saldo de Caixa', value: financeiro.caixaAberto ? formatCurrency(financeiro.saldoCaixa) : 'Fechado', icon: Wallet, to: '/caixa', tela: 'caixa' },
+    { card: 'saldo_caixa', label: 'Dinheiro na gaveta', value: financeiro.caixaAberto ? formatCurrency(financeiro.saldoCaixa) : 'Fechado', icon: Wallet, to: '/caixa', tela: 'caixa' },
   ] satisfies { card: CardDashboardId; tela: TelaId; [k: string]: unknown }[]).filter(s => podeVerCard(s.card) && podeVer(s.tela))
 
   return (
@@ -162,17 +214,45 @@ export default function Dashboard() {
           <p style={{ fontSize: '14px', color: 'var(--c-a3)', marginTop: '4px' }}>Resumo do dia.</p>
         </div>
 
-        {podeEditar('agenda') && (
-          <button className="btn btn-primary" onClick={() => navigate('/agenda')} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Plus size={14} strokeWidth={2.5} /> Novo Agendamento
-          </button>
-        )}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+          <div ref={personalizarRef} style={{ position: 'relative' }}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              aria-expanded={personalizando}
+              onClick={() => setPersonalizando(v => !v)}
+              style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+            >
+              <SlidersHorizontal size={14} /> Personalizar
+            </button>
+            {personalizando && (
+              <div className="dashboard-personalizar" role="dialog" aria-label="Escolher o que mostrar no dashboard">
+                <p className="dashboard-personalizar-titulo">Mostrar no dashboard</p>
+                {SECOES.map(sec => (
+                  <label key={sec.id} className="dashboard-personalizar-item">
+                    <input type="checkbox" checked={secoes[sec.id]} onChange={() => alternarSecao(sec.id)} />
+                    <span>
+                      <strong>{sec.rotulo}</strong>
+                      <small>{sec.dica}</small>
+                    </span>
+                  </label>
+                ))}
+                <p className="dashboard-personalizar-rodape">Fica salvo para o seu usuário neste navegador.</p>
+              </div>
+            )}
+          </div>
+          {podeEditar('agenda') && (
+            <button className="btn btn-primary" onClick={() => navigate('/agenda')} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Plus size={14} strokeWidth={2.5} /> Novo Agendamento
+            </button>
+          )}
+        </div>
       </motion.div>
 
       {profissionalId && <PainelProfissional profissionalId={profissionalId} />}
 
       {/* Stat cards */}
-      {stats.length > 0 && <div className="dashboard-stats-grid" style={{ display: 'grid', gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))`, gap: '16px', marginBottom: '28px' }}>
+      {secoes.resumo && stats.length > 0 && <div className="dashboard-stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '16px', marginBottom: '28px' }}>
         {stats.map((s, i) => {
           const Icon = s.icon
           return (
@@ -195,7 +275,7 @@ export default function Dashboard() {
                   <Icon size={16} style={{ color: 'var(--c-a3)' }} strokeWidth={1.75} />
                 </div>
               </div>
-              <p style={{ fontSize: '26px', fontWeight: 700, color: 'var(--c-fff)', letterSpacing: '-0.02em', fontFamily: 'DM Sans, sans-serif' }}>
+              <p className="valor-num" style={{ fontSize: 'clamp(20px, 2.2vw, 26px)', fontWeight: 700, color: 'var(--c-fff)', letterSpacing: '-0.02em', fontFamily: 'DM Sans, sans-serif', whiteSpace: 'nowrap' }}>
                 {s.value}
               </p>
               <p style={{ fontSize: '13px', color: 'var(--c-a3)', marginTop: '4px' }}>{s.label}</p>
@@ -206,7 +286,7 @@ export default function Dashboard() {
       </div>}
 
       {/* Financeiro do mês */}
-      {statsFinanceiro.length > 0 && <div className="dashboard-fin-grid" style={{ display: 'grid', gridTemplateColumns: `repeat(${statsFinanceiro.length}, minmax(0, 1fr))`, gap: '16px', marginBottom: '28px' }}>
+      {secoes.financeiro && statsFinanceiro.length > 0 && <div className="dashboard-fin-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '16px', marginBottom: '28px' }}>
         {statsFinanceiro.map((s, i) => {
           const Icon = s.icon
           return (
@@ -220,15 +300,15 @@ export default function Dashboard() {
               transition={{ delay: 0.1 + i * 0.05, duration: 0.3 }}
             >
               <Icon size={14} style={{ color: 'var(--t-55)', marginBottom: '10px' }} strokeWidth={1.75} />
-              <p style={{ fontSize: '18px', fontWeight: 700, color: 'var(--c-fff)', fontFamily: 'DM Sans, sans-serif' }}>{s.value}</p>
-              <p style={{ fontSize: '11px', color: 'var(--t-66)', marginTop: '4px' }}>{s.label}</p>
+              <p className="valor-num" style={{ fontSize: '18px', fontWeight: 700, color: 'var(--c-fff)', fontFamily: 'DM Sans, sans-serif', whiteSpace: 'nowrap' }}>{s.value}</p>
+              <p style={{ fontSize: '11px', color: 'var(--t-66)', marginTop: '4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.label}</p>
             </motion.div>
           )
         })}
       </div>}
 
       {/* Rankings do mês */}
-      {(podeVerCard('top_servicos') || podeVerCard('top_profissionais')) && <div className="dashboard-rankings-grid" style={{ display: 'grid', gridTemplateColumns: podeVerCard('top_servicos') && podeVerCard('top_profissionais') ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)', gap: '16px', marginBottom: '28px' }}>
+      {secoes.rankings && (podeVerCard('top_servicos') || podeVerCard('top_profissionais')) && <div className="dashboard-rankings-grid" style={{ display: 'grid', gridTemplateColumns: podeVerCard('top_servicos') && podeVerCard('top_profissionais') ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)', gap: '16px', marginBottom: '28px' }}>
         {podeVerCard('top_servicos') && <div className="card">
           <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--c-fff)', marginBottom: '14px' }}>Serviços mais vendidos (mês)</p>
           {topServicos.length === 0 ? (
@@ -253,8 +333,14 @@ export default function Dashboard() {
         </div>}
       </div>}
 
+      {!Object.values(secoes).some(Boolean) && (
+        <div className="card" style={{ padding: '40px', textAlign: 'center', color: 'var(--t-55)', fontSize: '13px' }}>
+          Todos os blocos estão ocultos. Use <strong style={{ color: 'var(--c-fff)' }}>Personalizar</strong> para escolher o que mostrar.
+        </div>
+      )}
+
       {/* Agenda do dia */}
-      {podeVerCard('agenda_hoje') && <motion.div
+      {secoes.agenda && podeVerCard('agenda_hoje') && <motion.div
         className="card"
         style={{ padding: 0, overflow: 'hidden' }}
         initial={{ opacity: 0, y: 20 }}
@@ -278,9 +364,9 @@ export default function Dashboard() {
               {agenda.length}
             </span>
           </div>
-          <button style={{
+          <button type="button" className="link-discreto" onClick={() => navigate('/agenda')} style={{
             display: 'flex', alignItems: 'center', gap: '4px',
-            fontSize: '12px', color: 'var(--t-55)', background: 'none', border: 'none',
+            fontSize: '12px', background: 'none', border: 'none',
             cursor: 'pointer', transition: 'color 0.15s',
           }}>
             Ver agenda <ChevronRight size={12} />
@@ -311,6 +397,10 @@ export default function Dashboard() {
           <div style={{ padding: '48px', textAlign: 'center', color: 'var(--t-55)', fontSize: '13px' }}>
             Carregando...
           </div>
+        ) : agenda.length === 0 ? (
+          <div style={{ padding: '40px', textAlign: 'center', color: 'var(--t-44)', fontSize: '13px' }}>
+            Nenhum atendimento marcado para hoje.
+          </div>
         ) : agenda.map((ag, i) => {
           const hora = new Date(ag.data_hora).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
           return (
@@ -324,10 +414,11 @@ export default function Dashboard() {
                 cursor: 'pointer',
                 transition: 'background 0.12s ease',
               }}
+              onClick={() => navigate('/agenda')}
               whileHover={{ backgroundColor: 'rgba(var(--ink),0.02)' }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Clock size={11} style={{ color: 'var(--c-33)' }} />
+                <Clock size={11} style={{ color: 'var(--t-44)' }} />
                 <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--c-fff)', fontVariantNumeric: 'tabular-nums' }}>
                   {hora}
                 </span>

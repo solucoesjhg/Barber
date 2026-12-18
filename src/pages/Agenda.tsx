@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   ChevronLeft, ChevronRight, Plus, Check, CalendarDays, CalendarPlus, MessageCircle, Eye, EyeOff, Users,
@@ -374,22 +374,25 @@ function GradeHorarios({ colunas, grupos, agendamentosDa, onAbrir, onRemarcar, o
                         left: '3px',
                         right: '3px',
                         height: `${h}px`,
-                        background: `color-mix(in srgb, ${corDoProfissional(ag.profissional_id)} 14%, var(--c-26))`,
-                        border: comandaAberta ? '1px solid rgba(245,158,11,.7)' : '1px solid var(--c-3a)',
+                        // Concluído fica neutro (sem a cor do profissional) e com ✓: dá para ver
+                        // de relance o que já foi atendido.
+                        background: ag.status === 'concluido' ? 'var(--c-1f)' : `color-mix(in srgb, ${corDoProfissional(ag.profissional_id)} 14%, var(--c-26))`,
+                        border: comandaAberta ? '1px solid rgba(245,158,11,.7)' : ag.status === 'concluido' ? '1px dashed var(--c-3a)' : '1px solid var(--c-3a)',
                         borderLeft: `3px solid ${corDoProfissional(ag.profissional_id)}`,
                         borderRadius: '5px',
                         padding: '4px 7px',
                         overflow: 'hidden',
                         cursor: arrastavel ? 'grab' : 'pointer',
                         zIndex: redimAqui ? 3 : 1,
-                        opacity: arrasto?.id === ag.id ? 0.35 : ag.status === 'cancelado' || ag.status === 'nao_compareceu' ? 0.5 : 1,
+                        opacity: arrasto?.id === ag.id ? 0.35 : ag.status === 'cancelado' || ag.status === 'nao_compareceu' ? 0.5 : ag.status === 'concluido' ? 0.8 : 1,
                       }}
                     >
                       <p style={{
-                        fontSize: '11px', fontWeight: 600, color: 'var(--c-fff)',
+                        fontSize: '11px', fontWeight: 600, color: ag.status === 'concluido' ? 'var(--c-a3)' : 'var(--c-fff)',
                         whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                         lineHeight: 1.2,
                       }}>
+                        {ag.status === 'concluido' && <Check size={10} strokeWidth={3} style={{ marginRight: '4px', verticalAlign: '-1px', color: '#22c55e' }} aria-label="Concluído" />}
                         {ag.cliente?.nome ?? 'Sem cliente'}
                         {h < 40 && mostrarProf && <span style={{ fontWeight: 400, color: 'var(--t-66)' }}> · {ag.profissional!.nome.split(' ')[0]}</span>}
                       </p>
@@ -665,7 +668,15 @@ export default function Agenda() {
   })
   function setDias(n: number) { setDiasState(n); gravarStorage(DIAS_KEY, String(n)) }
   const [ocultarFinalizados, setOcultarFinalizados] = useState(() => lerStorage(OCULTAR_KEY) === '1')
-  const [calBase, setCalBase]       = useState(new Date()) // primeiro dia mostrado (ou um dia da semana, na Semanal)
+  // ?dia=YYYY-MM-DD (volta da venda de um atendimento): abre a agenda naquele dia.
+  const [params, setParams] = useSearchParams()
+  const [calBase, setCalBase]       = useState(() => {
+    const dia = params.get('dia')
+    if (dia && /^\d{4}-\d{2}-\d{2}$/.test(dia)) { const [a, m, d] = dia.split('-').map(Number); return new Date(a, m - 1, d) }
+    return new Date()
+  }) // primeiro dia mostrado (ou um dia da semana, na Semanal)
+  // Tira o ?dia da barra depois de usar (recarregar a página volta para hoje).
+  useEffect(() => { if (params.has('dia')) setParams(p => { p.delete('dia'); return p }, { replace: true }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const [recarga, setRecarga] = useState(0)
   // Profissionais escolhidos no filtro (vazio = todos).
   const [filterProfIds, setFilterProfIds] = useState<string[]>(() => {

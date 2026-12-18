@@ -296,7 +296,7 @@ export default function Clientes() {
       <div className="card desktop-row" style={{ padding: 0, overflow: 'hidden' }}>
         <div className="list-header" style={{
           display: 'grid',
-          minWidth: '720px', gridTemplateColumns: '1fr 150px minmax(150px, 200px) 96px 70px 36px', gap: '12px', alignItems: 'center',
+          minWidth: '670px', gridTemplateColumns: 'minmax(160px, 1fr) 132px minmax(100px, 200px) 84px 64px 30px', gap: '12px', alignItems: 'center',
           padding: '10px 20px',
           borderBottom: '1px solid var(--c-22)',
           fontSize: '10px', fontWeight: 600, color: 'var(--t-44)',
@@ -329,7 +329,7 @@ export default function Clientes() {
             onClick={() => { setAbrirComParcelas(false); setAbertoId(c.id) }}
             style={{
               display: 'grid',
-              minWidth: '720px', gridTemplateColumns: '1fr 150px minmax(150px, 200px) 96px 70px 36px', gap: '12px',
+              minWidth: '670px', gridTemplateColumns: 'minmax(160px, 1fr) 132px minmax(100px, 200px) 84px 64px 30px', gap: '12px',
               padding: '11px 20px',
               borderBottom: i < filtered.length - 1 ? '1px solid var(--c-1f)' : 'none',
               alignItems: 'center',
@@ -349,16 +349,19 @@ export default function Clientes() {
               }}>
                 {initials(c.nome)}
               </div>
-              <span className="texto-cortado" style={{ fontSize: '13px', fontWeight: 500, color: 'var(--c-fff)' }}>{c.nome}</span>
-              {emAberto[c.id] > 0.009 && (
-                <button type="button" className="pilula-aberto" title="Parcelas em aberto"
-                  onClick={e => { e.stopPropagation(); setAbrirComParcelas(true); setAbertoId(c.id) }}>
-                  {formatCurrency(emAberto[c.id])} em aberto
-                </button>
-              )}
+              {/* Nome em cima e o "em aberto" embaixo: o selo nunca cobre o nome nem o telefone. */}
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '3px', minWidth: 0 }}>
+                <span className="texto-cortado" style={{ fontSize: '13px', fontWeight: 500, color: 'var(--c-fff)', maxWidth: '100%' }} title={c.nome}>{c.nome}</span>
+                {emAberto[c.id] > 0.009 && (
+                  <button type="button" className="pilula-aberto" title="Parcelas em aberto"
+                    onClick={e => { e.stopPropagation(); setAbrirComParcelas(true); setAbertoId(c.id) }}>
+                    {formatCurrency(emAberto[c.id])} em aberto
+                  </button>
+                )}
+              </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--c-a3)' }}>
-              <Phone size={11} style={{ color: 'var(--t-44)' }} /> {exibirTelefone(c.telefone)}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--c-a3)', whiteSpace: 'nowrap', minWidth: 0 }}>
+              <Phone size={11} style={{ color: 'var(--t-44)', flexShrink: 0 }} /> {exibirTelefone(c.telefone)}
             </div>
             <div className="texto-cortado" style={{ fontSize: '13px', color: 'var(--t-55)' }}>
               {c.email ?? <span style={{ color: 'var(--c-33)' }}>—</span>}

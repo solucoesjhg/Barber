@@ -11,6 +11,7 @@ import { usePermissoes } from '../hooks/usePermissoes'
 import ModalDetalhe from './ui/ModalDetalhe'
 import SeletorConta from './financeiro/SeletorConta'
 import type { MovimentoCaixa, SessaoCaixa } from '../types'
+import InputMoeda from './ui/InputMoeda'
 
 type Passo = 'resumo' | 'abrir' | 'sangria' | 'suprimento' | 'fechar'
 
@@ -178,7 +179,7 @@ export default function CaixaAtalho() {
                   {[{ rotulo: 'Dinheiro', valor: r.vendasDinheiro }, ...r.foraDaGaveta].map(f => (
                     <div key={f.rotulo}><span>{f.rotulo}</span><strong className="valor-num">{formatCurrency(f.valor)}</strong></div>
                   ))}
-                  <div className="total"><span>Saídas (sangrias e pagamentos)</span><strong className="valor-num">−{formatCurrency(r.saidas)}</strong></div>
+                  <div className="total"><span>Saídas (sangrias e pagamentos)</span><strong className="valor-num">{r.saidas > 0.005 ? '− ' : ''}{formatCurrency(r.saidas)}</strong></div>
                 </div>
 
                 {podeEditar && (
@@ -205,7 +206,7 @@ export default function CaixaAtalho() {
                   <label className="label" htmlFor={idValor}>
                     {passo === 'abrir' ? 'Valor inicial (troco)' : passo === 'fechar' ? 'Dinheiro contado na gaveta (R$)' : 'Valor (R$)'}
                   </label>
-                  <input id={idValor} className="input" type="number" min={0} step={0.01} placeholder="0,00" autoFocus value={valor} onChange={e => setValor(e.target.value)} />
+                  <InputMoeda id={idValor} className="input" placeholder="0,00" autoFocus value={valor} onChange={e => setValor(e.target.value)} />
                   {passo === 'abrir' && dica && <span className="subtexto" style={{ display: 'block', marginTop: '4px' }}>{dica}</span>}
                 </div>
                 {passo !== 'abrir' && (

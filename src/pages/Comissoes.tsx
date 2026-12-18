@@ -69,17 +69,20 @@ export default function Comissoes() {
   // não aparecem aqui (nem nos totais, nem na DRE).
   const carregar = useCallback(() => {
     setLoading(true); setErro('')
-    supabase
+    // item: qual serviço/produto gerou a comissão (sem a relação, busca sem ela).
+    const buscar = (comItem: boolean) => supabase
       .from('comissoes')
-      .select('*, profissional:profissionais(nome), comanda:comandas(id, data, cliente_nome, total, forma_pagamento, parcelas)')
+      .select(`*, profissional:profissionais(nome), comanda:comandas(id, data, cliente_nome, total, forma_pagamento, parcelas)${comItem ? ', item:itens_comanda(nome, quantidade)' : ''}`)
       .neq('status', 'cancelada')
       .gte('created_at', `${periodo.inicio}T00:00:00`)
       .lte('created_at', `${periodo.fim}T23:59:59`)
       .order('created_at', { ascending: false })
       .limit(2000)
+    buscar(true)
+      .then(async r => r.error ? buscar(false) : r)
       .then(({ data, error }) => {
         if (error) setErro(error.message)
-        setComissoes((data ?? []) as Comissao[])
+        setComissoes((data ?? []) as unknown as Comissao[])
         setLoading(false)
       })
   }, [periodo])
@@ -118,8 +121,8 @@ export default function Comissoes() {
   }
 
   const colunas = podeGerenciar
-    ? '22px minmax(170px, 1fr) minmax(120px, 190px) 100px 56px 104px 32px'
-    : '22px minmax(170px, 1fr) minmax(120px, 190px) 100px 56px 104px'
+    ? '22px minmax(150px, 1fr) minmax(120px, 190px) 92px 48px 96px 28px'
+    : '22px minmax(150px, 1fr) minmax(120px, 190px) 92px 48px 96px'
 
   return (
     <div className="page">
@@ -222,7 +225,7 @@ export default function Comissoes() {
 
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
         <div className="list-header" style={{
-          display: 'grid', minWidth: '700px', gridTemplateColumns: colunas, gap: '12px', alignItems: 'center',
+          display: 'grid', minWidth: '670px', gridTemplateColumns: colunas, gap: '12px', alignItems: 'center',
           padding: '10px 20px', borderBottom: '1px solid var(--c-22)',
           fontSize: '10px', fontWeight: 600, color: 'var(--t-44)', textTransform: 'uppercase', letterSpacing: '0.1em',
           background: 'var(--header-bg)',
@@ -249,7 +252,7 @@ export default function Comissoes() {
             onClick={() => { if (c.comanda_id) setVendaAbertaId(c.comanda_id) }}
             title={c.comanda_id ? 'Ver a venda desta comissão' : undefined}
             style={{
-              display: 'grid', minWidth: '700px', gridTemplateColumns: colunas, gap: '12px',
+              display: 'grid', minWidth: '670px', gridTemplateColumns: colunas, gap: '12px',
               padding: '12px 20px', alignItems: 'center',
               borderBottom: i < filtradas.length - 1 ? '1px solid var(--c-1a)' : 'none',
             }}
@@ -262,6 +265,12 @@ export default function Comissoes() {
                 {nomeExibicao(c)}
                 {!c.profissional_id && c.usuario_id && <span style={{ fontSize: '11px', color: 'var(--t-55)', fontWeight: 400 }}> · venda</span>}
               </p>
+              {(c as { item?: { nome: string; quantidade: number } | null }).item && (
+                <p className="texto-cortado" style={{ fontSize: '12px', color: 'var(--c-a3)', marginTop: '1px' }}>
+                  {(c as { item?: { nome: string; quantidade: number } }).item!.nome}
+                  {Number((c as { item?: { quantidade: number } }).item!.quantidade) > 1 && ` × ${(c as { item?: { quantidade: number } }).item!.quantidade}`}
+                </p>
+              )}
               <p className="subtexto">{formatDateTime(c.created_at)}{c.fechamento_id && <span className="badge badge-done" style={{ marginLeft: '6px', fontSize: '9px', padding: '1px 6px' }}>Paga</span>}</p>
             </div>
             <div style={{ minWidth: 0 }}>

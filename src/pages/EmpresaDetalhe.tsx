@@ -14,6 +14,7 @@ import MensalidadesLista from '../components/admin/MensalidadesLista'
 import NovaCobrancaModal from '../components/admin/NovaCobrancaModal'
 import type { Mensalidade, PainelEmpresa, UsuarioListado } from '../types'
 import { exibirTelefone, mascaraCnpj, mascaraTelefone } from '../lib/mascaras'
+import InputMoeda from '../components/ui/InputMoeda'
 
 const PAPEIS_SUPER = papeisQuePossoAtribuir('super_admin')
 
@@ -349,7 +350,7 @@ export default function EmpresaDetalhe() {
                 <input className="input" placeholder="Ex: Básico" value={cobranca.plano} onChange={e => setCobranca(c => ({ ...c, plano: e.target.value }))} />
               </Campo>
               <Campo rotulo="Mensalidade (R$)">
-                <input className="input" type="number" min={0} step={0.01} value={cobranca.valor_mensalidade} onChange={e => setCobranca(c => ({ ...c, valor_mensalidade: e.target.value }))} />
+                <InputMoeda className="input" value={cobranca.valor_mensalidade} onChange={e => setCobranca(c => ({ ...c, valor_mensalidade: e.target.value }))} />
               </Campo>
               <Campo rotulo="Dia de vencimento">
                 <input className="input" type="number" min={1} max={28} value={cobranca.dia_vencimento} onChange={e => setCobranca(c => ({ ...c, dia_vencimento: e.target.value }))} />

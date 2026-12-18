@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react'
 import { Unlock } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { sugestaoAberturaCaixa, rotuloFechamento } from '../lib/aberturaCaixa'
+import InputMoeda from './ui/InputMoeda'
 
 /** O erro do banco é de caixa fechado ("Nenhum caixa aberto..."). */
 export const ehErroSemCaixa = (msg: string) => /nenhum caixa aberto/i.test(msg)
@@ -45,8 +46,8 @@ export default function AbrirCaixaRapido({ onAberto }: {
       <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
         <div className="field" style={{ marginBottom: 0, flex: '1 1 120px' }}>
           <label className="label" htmlFor={idValor}>Valor inicial (troco)</label>
-          <input
-            id={idValor} className="input" type="number" min={0} step={0.01} placeholder="0,00" value={valor}
+          <InputMoeda
+            id={idValor} className="input" placeholder="0,00" value={valor}
             onChange={e => setValor(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); abrir() } }}
           />
