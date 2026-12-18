@@ -110,7 +110,7 @@ export default function AppLayout() {
   }
 
   return (
-    <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: 'var(--c-0d)' }}>
+    <div className="app-shell" style={{ display: 'flex', overflow: 'hidden', background: 'var(--c-0d)' }}>
       <Sidebar hidden={sidebarHidden} />
       {!sidebarHidden && <div className="mobile-sidebar-backdrop" onClick={toggleSidebar} />}
 
