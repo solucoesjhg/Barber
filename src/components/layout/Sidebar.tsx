@@ -380,7 +380,6 @@ export default function Sidebar({ hidden }: { hidden: boolean }) {
     <motion.aside
       className="app-sidebar"
       style={{
-        minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
         background: 'var(--c-11)',
@@ -427,7 +426,7 @@ export default function Sidebar({ hidden }: { hidden: boolean }) {
       </div>
 
       {/* Navigation */}
-      <nav style={{ flex: 1, padding: '16px 8px', overflowY: 'auto' }}>
+      <nav style={{ flex: 1, minHeight: 0, padding: '16px 8px', overflowY: 'auto' }}>
         {isSuperAdmin ? (
           NAV_SUPER_ADMIN.map(item => <NavItem key={item.to} {...item} />)
         ) : (

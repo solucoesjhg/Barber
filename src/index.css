@@ -1634,3 +1634,24 @@ fieldset:disabled .cfg-chave { cursor: default; opacity: .6; }
   /* Abas (Comissões, Usuários…): quebram em vez de esconder a última */
   .perm-abas { flex-wrap: wrap; overflow: visible; }
 }
+
+
+/* iPhone: campo com fonte menor que 16px faz o Safari dar zoom sozinho ao tocar
+   (e ao preencher com Face ID). No celular, todo campo de digitação usa 16px. */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; }
+}
+
+
+/* Altura da tela "de verdade": no Safari do iPhone 100vh inclui a área atrás das
+   barras do navegador, e o rodapé do menu (nome, tema e Sair) ficava escondido. */
+.app-shell { height: 100vh; height: 100dvh; }
+.app-sidebar { height: 100%; }
+@media (max-width: 768px) {
+  .app-sidebar { height: 100vh; height: 100dvh; padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+
+/* Agenda no celular: escolha de quantos dias (1, 3, 5 ou 7) logo abaixo da navegação,
+   botões do mesmo tamanho ocupando a largura. As colunas dividem a tela: nada rola de lado. */
+.agenda-dias-celular { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; margin: 0 0 12px; }
+.agenda-dias-celular button { min-height: 38px; }

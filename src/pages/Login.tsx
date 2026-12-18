@@ -15,6 +15,8 @@ export default function Login() {
   const { signIn } = useAuth()
   const navigate   = useNavigate()
   const rootRef    = useRef<HTMLDivElement>(null)
+  // Celular/tablet: as animações infinitas dos brilhos nem são montadas (ver ScopedStyles).
+  const [toque] = useState(() => typeof window !== 'undefined' && window.matchMedia('(hover: none), (max-width: 768px)').matches)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -45,16 +47,16 @@ export default function Login() {
       <div className="login-grid" />
       <div className="login-spotlight" />
 
-      <motion.div
+      {!toque && <motion.div
         className="login-orb login-orb-1"
         animate={{ x: [0, 60, -20, 0], y: [0, -40, 30, 0] }}
         transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <motion.div
+      />}
+      {!toque && <motion.div
         className="login-orb login-orb-2"
         animate={{ x: [0, -50, 30, 0], y: [0, 40, -20, 0] }}
         transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
-      />
+      />}
 
       <div className="login-vignette" />
 
@@ -383,6 +385,20 @@ function ScopedStyles() {
       @media (prefers-reduced-motion: reduce) {
         .login-grid, .login-orb, .login-card-glow,
         .login-btn-shimmer, .login-logo-ring, .login-dot { animation: none !important; }
+      }
+
+      /* Celular/tablet (toque): sem os efeitos pesados. A grade animada com o dobro
+         do tamanho da tela, os brilhos com blur de 90px e o desfoque atrás do cartão
+         estouravam a memória do Safari no iPhone ao abrir o teclado ou o Face ID,
+         e o Safari recarregava a página sozinho, às vezes sem parar. */
+      @media (hover: none), (max-width: 768px) {
+        .login-root { min-height: 100dvh; }
+        .login-grid { inset: 0; animation: none !important; }
+        .login-orb, .login-spotlight { display: none !important; }
+        .login-card { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(20,20,20,0.96); }
+        .login-card-glow, .login-btn-shimmer, .login-logo-ring { animation: none !important; }
+        /* 16px: abaixo disso o iPhone dá zoom sozinho ao tocar no campo */
+        .login-input { font-size: 16px !important; }
       }
     `}</style>
   )

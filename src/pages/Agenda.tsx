@@ -52,6 +52,9 @@ const GRID_END = 24
 const HOURS = Array.from({ length: GRID_END - GRID_START }, (_, i) => i + GRID_START)
 const HOUR_H = 64 // px por hora na grade
 const OPCOES_DIAS = [1, 4, 5, 6, 7]
+/** Celular: dias lado a lado que ainda cabem na largura da tela. */
+const OPCOES_DIAS_CELULAR = [1, 3, 5, 7]
+const DIAS_CELULAR_KEY = 'barber-agenda-dias-celular'
 
 const WEEK_DAYS_SHORT = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
 const MONTH_NAMES = [
@@ -457,8 +460,12 @@ const horaAgora = () => { const d = new Date(); return d.getHours() + d.getMinut
    SEMANAL (celular) — uma coluna por dia
 ══════════════════════════════════════════════════════════ */
 function SemanalView({
-  baseDate, setBaseDate, agenda, onDayClick, onAbrir, onRemarcar, onNovo, onRedimensionar, larguraColuna, titulo,
+  baseDate, setBaseDate, agenda, onDayClick, onAbrir, onRemarcar, onNovo, onRedimensionar, larguraColuna, titulo, diasVisiveis, setDiasVisiveis,
 }: {
+  /** Celular: quantos dias mostrar a partir do dia escolhido (as colunas dividem a
+   *  largura da tela, sem rolar de lado). Sem isso, a semana inteira de seg a dom. */
+  diasVisiveis?: number
+  setDiasVisiveis?: (n: number) => void
   baseDate: Date
   setBaseDate: (d: Date) => void
   agenda: Agendamento[]
@@ -472,11 +479,15 @@ function SemanalView({
   /** De quem é a semana (ex.: o nome do profissional). */
   titulo?: string
 }) {
-  const weekDays = getWeekDays(baseDate)
+  const porDias = !!diasVisiveis
+  const inicioFaixa = new Date(baseDate); inicioFaixa.setHours(0, 0, 0, 0)
+  const weekDays = porDias
+    ? Array.from({ length: diasVisiveis }, (_, i) => somarDias(inicioFaixa, i))
+    : getWeekDays(baseDate)
   const todayKey = toKey(new Date())
   const temHoje = weekDays.some(d => toKey(d) === todayKey)
 
-  const navWeek = (n: number) => setBaseDate(somarDias(baseDate, n * 7))
+  const navWeek = (n: number) => setBaseDate(somarDias(baseDate, n * (porDias ? diasVisiveis : 7)))
 
   function agForDay(dayKey: string) {
     return agenda
@@ -484,7 +495,10 @@ function SemanalView({
       .sort((a, b) => a.data_hora.localeCompare(b.data_hora))
   }
 
-  const weekLabel = `${weekDays[0].getDate()} ${MONTH_NAMES[weekDays[0].getMonth()].slice(0, 3)} — ${weekDays[6].getDate()} ${MONTH_NAMES[weekDays[6].getMonth()].slice(0, 3)}`
+  const ultimo = weekDays[weekDays.length - 1]
+  const weekLabel = weekDays.length === 1
+    ? `${diaSemanaCurto(weekDays[0])}, ${weekDays[0].getDate()} ${MONTH_NAMES[weekDays[0].getMonth()].slice(0, 3)}`
+    : `${weekDays[0].getDate()} ${MONTH_NAMES[weekDays[0].getMonth()].slice(0, 3)} — ${ultimo.getDate()} ${MONTH_NAMES[ultimo.getMonth()].slice(0, 3)}`
 
   const colunas: ColunaGrade[] = weekDays.map((d, i) => {
     const key = toKey(d)
@@ -495,7 +509,7 @@ function SemanalView({
       cabecalho: (
         <>
           <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.08em', color: isToday ? 'var(--c-fff)' : 'var(--t-55)', marginBottom: '4px' }}>
-            {WEEK_DAYS_SHORT[i]}
+            {porDias ? diaSemanaCurto(d) : WEEK_DAYS_SHORT[i]}
           </p>
           <p style={{ fontSize: '18px', fontWeight: 700, lineHeight: 1, fontFamily: 'DM Sans, sans-serif', color: isToday ? 'var(--c-fff)' : 'var(--c-a3)' }}>
             {d.getDate()}
@@ -513,11 +527,20 @@ function SemanalView({
   return (
     <div>
       <div className="agenda-nav">
-        <button className="btn btn-icon" onClick={() => navWeek(-1)} aria-label="Semana anterior"><ChevronLeft size={14} /></button>
+        <button className="btn btn-icon" onClick={() => navWeek(-1)} aria-label={porDias ? 'Dias anteriores' : 'Semana anterior'}><ChevronLeft size={14} /></button>
         <span className="agenda-nav-rotulo">{titulo ? <strong>{titulo} · </strong> : null}{weekLabel}</span>
-        <button className="btn btn-icon" onClick={() => navWeek(1)} aria-label="Próxima semana"><ChevronRight size={14} /></button>
+        <button className="btn btn-icon" onClick={() => navWeek(1)} aria-label={porDias ? 'Próximos dias' : 'Próxima semana'}><ChevronRight size={14} /></button>
         {!temHoje && <button className="btn btn-secondary btn-sm" onClick={() => setBaseDate(new Date())}>Hoje</button>}
       </div>
+      {porDias && setDiasVisiveis && (
+        <div className="agenda-dias agenda-dias-celular" role="group" aria-label="Quantos dias mostrar">
+          {OPCOES_DIAS_CELULAR.map(n => (
+            <button key={n} type="button" className={n === diasVisiveis ? 'ativo' : undefined} aria-pressed={n === diasVisiveis} onClick={() => setDiasVisiveis(n)}>
+              {n === 1 ? '1 dia' : `${n} dias`}
+            </button>
+          ))}
+        </div>
+      )}
       <GradeHorarios
         colunas={colunas}
         larguraColuna={larguraColuna}
@@ -527,7 +550,7 @@ function SemanalView({
         onNovo={onNovo ? (dia, hora) => onNovo(dia, hora) : undefined}
         onRedimensionar={onRedimensionar}
         rolarAte={horaAgora()}
-        colunaInicial={temHoje ? todayKey : undefined}
+        colunaInicial={!porDias && temHoje ? todayKey : undefined}
       />
     </div>
   )
@@ -618,14 +641,14 @@ function ProfissionaisView({
           value={toKey(inicio)}
           onChange={e => { if (e.target.value) setInicio(new Date(`${e.target.value}T12:00:00`)) }}
         />
-        <div className="agenda-dias" role="group" aria-label="Quantos dias mostrar">
+        {!celular && <div className="agenda-dias" role="group" aria-label="Quantos dias mostrar">
           {OPCOES_DIAS.map(n => (
             <button key={n} type="button" className={n === dias ? 'ativo' : undefined} aria-pressed={n === dias} onClick={() => setDias(n)}
               title={n === 1 ? 'Um dia' : `${n} dias a partir do dia escolhido`}>
               {n === 1 ? 'Dia' : `${n}d`}
             </button>
           ))}
-        </div>
+        </div>}
         {!temHoje && <button className="btn btn-secondary btn-sm" onClick={() => setInicio(new Date())}>Hoje</button>}
         </span>
       </div>
@@ -635,7 +658,7 @@ function ProfissionaisView({
         <GradeHorarios
           colunas={colunas}
           grupos={grupos}
-          larguraColuna={dias === 1 ? (celular ? 130 : 150) : (celular ? 64 : 92)}
+          larguraColuna={celular ? 0 : dias === 1 ? 150 : 92}
           agendamentosDa={c => daFaixa.filter(a => a.profissional_id === c.profissionalId && a.data_hora.startsWith(c.dia))}
           onAbrir={onAbrir}
           onRemarcar={onRemarcar}
@@ -680,6 +703,12 @@ export default function Agenda() {
     return OPCOES_DIAS.includes(n) ? n : 1
   })
   function setDias(n: number) { setDiasState(n); gravarStorage(DIAS_KEY, String(n)) }
+  // Celular, visão Dias: quantos dias a partir do escolhido (padrão 3).
+  const [diasCelular, setDiasCelularState] = useState(() => {
+    const n = Number(lerStorage(DIAS_CELULAR_KEY))
+    return OPCOES_DIAS_CELULAR.includes(n) ? n : 3
+  })
+  function setDiasCelular(n: number) { setDiasCelularState(n); gravarStorage(DIAS_CELULAR_KEY, String(n)) }
   const [ocultarFinalizados, setOcultarFinalizados] = useState(() => lerStorage(OCULTAR_KEY) === '1')
   // ?dia=YYYY-MM-DD (volta da venda de um atendimento): abre a agenda naquele dia.
   const [params, setParams] = useSearchParams()
@@ -716,11 +745,14 @@ export default function Agenda() {
   useEffect(() => {
     let inicio: string
     let fim: string
-    if (viewMode === 'semanal') {
+    if (viewMode === 'semanal' && celular) {
+      inicio = toKey(calBase); fim = toKey(somarDias(calBase, diasCelular - 1))
+    } else if (viewMode === 'semanal') {
       const semana = getWeekDays(calBase)
       inicio = toKey(semana[0]); fim = toKey(semana[6])
     } else {
-      inicio = toKey(calBase); fim = toKey(somarDias(calBase, dias - 1))
+      // No celular a visão Profissionais mostra um dia só (cada profissional numa coluna).
+      inicio = toKey(calBase); fim = toKey(somarDias(calBase, (celular ? 1 : dias) - 1))
     }
     supabase
       .from('agendamentos')
@@ -729,7 +761,7 @@ export default function Agenda() {
       .lte('data_hora', `${fim}T23:59:59`)
       .order('data_hora')
       .then(({ data }) => { setAgenda((data ?? []) as Agendamento[]) })
-  }, [viewMode, calBase, dias, recarga])
+  }, [viewMode, calBase, dias, diasCelular, celular, recarga])
 
   useEffect(() => {
     supabase.from('profissionais').select('*').order('nome')
@@ -970,7 +1002,7 @@ export default function Agenda() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           {celular && (
             <div className="agenda-visoes">
-              <ViewBtn active={viewMode === 'semanal'} onClick={() => escolherVisao('semanal')} icon={CalendarDays} label="Semanal" />
+              <ViewBtn active={viewMode === 'semanal'} onClick={() => escolherVisao('semanal')} icon={CalendarDays} label="Dias" />
               <ViewBtn active={viewMode === 'profissionais'} onClick={() => escolherVisao('profissionais')} icon={Users} label="Profissionais" />
             </div>
           )}
@@ -1032,7 +1064,9 @@ export default function Agenda() {
               setBaseDate={setCalBase}
               agenda={agendaSemanal}
               titulo={tituloSemanal}
-              larguraColuna={celular ? 92 : 0}
+              larguraColuna={0}
+              diasVisiveis={celular ? diasCelular : undefined}
+              setDiasVisiveis={celular ? setDiasCelular : undefined}
               onDayClick={handleDayClick}
               onAbrir={setAgAbertoId}
               onRemarcar={podeEditar ? remarcar : undefined}
@@ -1044,7 +1078,7 @@ export default function Agenda() {
             <ProfissionaisView
               inicio={calBase}
               setInicio={setCalBase}
-              dias={dias}
+              dias={celular ? 1 : dias}
               setDias={setDias}
               celular={celular}
               vazio={textoSemProfissional}
