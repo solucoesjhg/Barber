@@ -227,7 +227,7 @@ export default function CaixaAtalho() {
                     <ChevronLeft size={14} /> Voltar
                   </button>
                   <button type="submit" className="btn btn-primary" style={{ flex: 1 }} disabled={salvando}>
-                    {salvando ? 'Salvando...' : 'Confirmar (F10)'}
+                    {salvando ? 'Salvando...' : <>Confirmar <span className="shortcut-hint">(F10)</span></>}
                   </button>
                 </div>
               </form>

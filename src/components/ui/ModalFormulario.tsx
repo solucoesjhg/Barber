@@ -65,9 +65,9 @@ export default function ModalFormulario({
         <div className="modal-form-rodape">
           {erro && <p className="aviso-erro modal-form-erro">{erro}</p>}
           <div className="modal-form-botoes">
-            <button className="btn btn-secondary" onClick={onClose}>Cancelar (Esc)</button>
+            <button className="btn btn-secondary" onClick={onClose}>Cancelar <span className="shortcut-hint">(Esc)</span></button>
             <button className="btn btn-primary" onClick={salvar} disabled={salvando}>
-              {salvando ? 'Salvando...' : `${rotuloSalvar} (F10)`}
+              {salvando ? 'Salvando...' : <>{rotuloSalvar} <span className="shortcut-hint">(F10)</span></>}
             </button>
           </div>
         </div>

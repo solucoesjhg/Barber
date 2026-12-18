@@ -1115,7 +1115,10 @@ button.status-pill:disabled { cursor: default; }
   .form-grade.c3, .form-grade.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container modalform (max-width: 440px) {
-  .form-grade.c2, .form-grade.c3, .form-grade.c4 { grid-template-columns: minmax(0, 1fr); }
+  .form-grade.c2, .form-grade.c3 { grid-template-columns: minmax(0, 1fr); }
+  /* c4 (ex.: Novo Agendamento): campos curtos como Data e Hora ficam lado a lado;
+     os que ocupam 2 colunas já tomam a linha inteira. */
+  .form-grade.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .form-grade > * { grid-column: 1 / -1 !important; }
 }
 
@@ -1529,8 +1532,9 @@ fieldset:disabled .cfg-chave { cursor: default; opacity: .6; }
 /* Agenda: barra de rolagem não "come" a última coluna nem desalinha o cabeçalho */
 .agenda-grade-rolagem { scrollbar-gutter: stable; }
 
-/* Reserva o espaço da barra de rolagem: a tela não "pula" 5px entre páginas com e sem rolagem. */
-html { scrollbar-gutter: stable; }
+/* Reserva o espaço da barra de rolagem: a tela não "pula" 5px entre páginas com e sem rolagem
+   (quem rola é o <main>, não o html). */
+.app-main { scrollbar-gutter: stable; }
 
 /* Dentro de formulário (ex.: Novo Agendamento) o campo Cliente alinha com os vizinhos;
    o respiro de cima só vale no painel da comanda. */
@@ -1555,3 +1559,78 @@ html { scrollbar-gutter: stable; }
 .pagamento-troco-valor { display: flex; flex-direction: column; gap: 4px; padding-bottom: 8px; }
 .pagamento-troco-valor span { font-size: 11px; color: var(--t-55); text-transform: uppercase; letter-spacing: .06em; }
 .pagamento-troco-valor strong { font-size: 18px; color: var(--c-fff); }
+
+
+/* ══ Celular: usabilidade (dez/2026) ═══════════════════════════ */
+
+.so-celular { display: none; }
+.pdv-barra-celular { display: none; }
+.botao-flutuante { display: none; }
+
+/* O cantinho entre as duas barras de rolagem ficava um quadrado branco. */
+::-webkit-scrollbar-corner { background: transparent; }
+
+@media (max-width: 768px) {
+  .so-celular { display: inline; }
+  /* Atalhos de teclado não existem no toque */
+  .shortcut-hint { display: none; }
+
+  /* Toque confortável: botões de ícone e caixas de marcar maiores */
+  .btn-icon { min-width: 40px; min-height: 40px; }
+  .btn-sm { min-height: 38px; }
+  input[type="checkbox"] { width: 20px; height: 20px; }
+  .list-row > .celula-check { top: 10px !important; right: 10px !important; padding: 6px; }
+
+  /* Dashboard: título em cima, os dois botões lado a lado ocupando a largura */
+  .dashboard-topo { flex-direction: column; gap: 14px; margin-bottom: 20px !important; }
+  .dashboard-topo-acoes { width: 100%; display: grid !important; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+  .dashboard-topo-acoes .btn { width: 100%; min-height: 44px; justify-content: center; }
+  .dashboard-personalizar { left: 0; right: auto; width: calc(100vw - 32px); }
+  /* Cards do resumo mais baixos; o último sozinho na linha ocupa a largura toda */
+  .dashboard-card-icone { margin-bottom: 10px !important; }
+  .dashboard-card-icone > div { width: 30px !important; height: 30px !important; }
+  .dashboard-stats-grid > :last-child:nth-child(odd),
+  .dashboard-fin-grid > :last-child:nth-child(odd),
+  .stat-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* Agenda de hoje vira lista: hora | cliente, serviço e profissional | status */
+  .dashboard-agenda-cab { display: none !important; }
+  .dashboard-agenda-linha { grid-template-columns: 52px minmax(0, 1fr) auto !important; gap: 10px; padding: 12px 16px !important; align-items: center; }
+  .dashboard-agenda-prof { display: none !important; }
+
+  /* Agenda: filtros de profissional sem barra de rolagem aparente */
+  .filtro-prof { scrollbar-width: none; margin-bottom: 14px; }
+  .filtro-prof::-webkit-scrollbar { display: none; }
+
+  /* Botão "Agendar" flutuante, ao alcance do polegar */
+  .botao-flutuante {
+    display: inline-flex; align-items: center; gap: 8px;
+    position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 120;
+    height: 52px; padding: 0 20px; border-radius: 999px; border: none;
+    background: var(--c-fff); color: var(--c-0d); font-family: inherit; font-size: 14px; font-weight: 700;
+    box-shadow: 0 10px 28px rgba(0,0,0,.45); cursor: pointer;
+  }
+  .botao-flutuante:active { transform: scale(.97); }
+  /* O fim da página não fica escondido atrás do botão */
+  .page:has(.botao-flutuante) { padding-bottom: 88px; }
+
+  /* Venda (PDV): barra presa embaixo com itens, total e atalho para a comanda */
+  .pdv-barra-celular {
+    display: flex; align-items: center; gap: 10px;
+    position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 120;
+    min-height: 54px; padding: 0 16px; border: none; border-radius: 14px;
+    background: var(--c-fff); color: var(--c-0d); font-family: inherit; font-size: 13px; text-align: left;
+    box-shadow: 0 10px 28px rgba(0,0,0,.45); cursor: pointer;
+  }
+  .pdv-barra-celular strong { font-size: 16px; margin-left: auto; }
+  .pdv-barra-celular-acao { font-weight: 700; padding-left: 10px; border-left: 1px solid rgba(0,0,0,.15); }
+  .pdv-layout { padding-bottom: 88px !important; }
+
+  /* Comissões: base, % e comissão numa linha só; "tirar" com texto */
+  .comissao-linha { flex-direction: row !important; flex-wrap: wrap !important; align-items: center !important; column-gap: 14px !important; }
+  .comissao-linha > div { flex-basis: 100%; }
+  .comissao-valor { margin-left: auto; font-size: 15px !important; }
+  .comissao-tirar { flex-basis: 100%; width: 100% !important; height: 38px !important; gap: 6px; margin-top: 4px; font-size: 12px; }
+
+  /* Abas (Comissões, Usuários…): quebram em vez de esconder a última */
+  .perm-abas { flex-wrap: wrap; overflow: visible; }
+}
